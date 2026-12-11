@@ -12,6 +12,16 @@
 
     <meta name="description" content="" />
     
+    
+    <link rel="canonical" href="https://kostyanetsky.ru/notes/page-2">
+    
+    <link rel="alternate" hreflang="ru" href="https://kostyanetsky.ru/notes/page-2">
+    
+    <link rel="alternate" hreflang="en" href="https://kostyanetsky.ru/notes/en/page-2">
+    
+    
+    
+
     <!-- RSS -->
 
     <link rel="alternate" type="application/rss+xml" title="Сайт Влада" href="https://kostyanetsky.ru/rss.xml" />
@@ -29,7 +39,7 @@
     <meta property="og:description" content=""/>
     <meta property="og:image" content="https://kostyanetsky.ru/assets/images/og.jpg">
     <meta property="og:type" content="article"/>
-    <meta property="og:url" content= "https://kostyanetsky.ru/notes/page-2" />    
+    <meta property="og:url" content="https://kostyanetsky.ru/notes/page-2" />
 
     <!-- CSS -->
      
@@ -90,9 +100,9 @@
                     
 
                     
-                    
+
                     <a
-                        href="https://kostyanetsky.me/notes/page-2"
+                        href="https://kostyanetsky.ru/notes/en/page-2"
                         class="inline-block text-[1rem] leading-tight text-blue-600 border-b border-current no-underline transition-opacity hover:opacity-70"
                         title="EN"
                     >
@@ -155,9 +165,9 @@
         </div>
 
         <p class="text-sm text-slate-600">
-          Показано: <span id="count" class="font-semibold text-slate-900">0</span>
+          Показано: <span id="count" class="font-semibold text-slate-900">20</span>
           <span class="text-slate-400">·</span>
-          <span id="pageInfo">Страница</span>
+          <span id="pageInfo">Страница 2 из 12</span>
         </p>
       </section>
 
@@ -1193,7 +1203,7 @@
           <div class="mt-5">
             <div class="prose-like">
               <p>Вчера решил отвлечься от работы и как следует побегать. Выбрался в местный парк, сделал несколько кругов. Сижу, перевожу дух, беру смартфон, чтобы переключить трек, а там — поздравление от фитнес-трекера.</p>
-<p><img alt="Ой, привет!" src="https://kostyanetsky.ru/notes/nowhere-to-run/hi.jpg"/></p>
+<p><img alt="Ой, привет!" src="https://kostyanetsky.ru/notes/nowhere-to-run/hi-ru.jpg"/></p>
 <p>Отвлекся, блин. Платформа следит за тобой, %username%!</p>
 <p>P.S. Зато теперь у меня есть кастомный значок с символикой любимой компании!</p>
             </div>
@@ -1246,7 +1256,7 @@
           <div class="mt-5">
             <div class="prose-like">
               <p>Среди всех этих пет-проектов и августовских переживаний забыл упомянуть, что завершил <a href="https://tough-dev.school/system-analysis" rel="noopener noreferrer" target="_blank">курс</a> по анализу систем, о котором недавно <a href="https://kostyanetsky.ru/notes/ibrahim" rel="noopener noreferrer" target="_blank">писал</a>.</p>
-<p><img alt="Сертификат" src="https://kostyanetsky.ru/notes/system-analysis-course/certificate.png"/></p>
+<p><img alt="Сертификат" src="https://kostyanetsky.ru/notes/system-analysis-course/certificate-ru.png"/></p>
 <p>Курс был устроен так, что на протяжении всех занятий мы работали над одной и той же системой, выявляли проблемы и постепенно их решали. Перед первым уроком нам предложили спроектировать первую версию системы, чтобы потом, в конце курса, сравнить её с финальной версией и оценить прогресс. Так вот, сравнением я доволен — в том смысле, что на первую версию теперь без слез смотреть сложно :)</p>
 <p>Времени для рефлексии было в целом мало, так что буду дальше работать над материалами и растаскивать уроки на личные заметки. Это не так-то просто, так как у нас в компании много специфики связано с решениями на базе 1С:Предприятия, и масса моей работы крутится вокруг разной обвязки 1С-инстансов на решениях вне стека 1С. </p>
 <p>Однако 1С-инстансы, кажется, можно воспринимать как монолиты с определенным набором характеристик (в зависимости от решаемых внутри задач), а в остальном коммуникации с ними мало чем отличаются от традиционных решений: те же события (например, кролик), те же входящие/исходящие HTTP-вызовы, тот же показатель instability и так далее.</p>
@@ -1474,6 +1484,7 @@
   // ------------------------------------------------------------
 
   const metaEl = document.getElementById("pageMeta");
+  const labels = {"of": "\u0438\u0437", "page": "\u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430", "search": "\u041f\u043e\u0438\u0441\u043a", "tag": "\u0422\u0435\u0433"};
   const notesJsonUrl = "https://kostyanetsky.ru/notes.json";
 
   // A tag of a pre-generated list (notes/tags/<tag>), empty for a common one.
@@ -1506,7 +1517,7 @@
   // Tag filter state (chip)
   let activeTag = pageTag || "all";
 
-  const TAG_SESSION_KEY = "notesActiveTag";
+  const TAG_SESSION_KEY = "notesActiveTag_ru";
 
   // A pre-generated list is filtered by its own tag, so a saved one has to be
   // ignored: an URL wins over a state of a previously visited page.
@@ -1566,7 +1577,7 @@
     paginationEl.classList.remove("hidden");
 
     countEl.textContent = String(totalNotes);
-    pageInfoEl.textContent = `Страница ${page} из ${totalPages}`;
+    pageInfoEl.textContent = `${labels.page} ${page} ${labels.of} ${totalPages}`;
   }
 
   function showSearchMode() {
@@ -1623,9 +1634,9 @@
     const hasQ = (q || "").trim().length > 0;
     const hasTag = tag && tag !== "all";
 
-    if (hasQ && hasTag) return `Поиск + #${normalizeTag(tag)}`;
-    if (hasTag) return `Тег: #${normalizeTag(tag)}`;
-    return "Поиск";
+    if (hasQ && hasTag) return `${labels.search} + #${normalizeTag(tag)}`;
+    if (hasTag) return `${labels.tag}: #${normalizeTag(tag)}`;
+    return labels.search;
   }
 
   async function runSearch() {
@@ -1748,5 +1759,6 @@
       </div>
     </footer>
 
+    
   </body>
 </html>

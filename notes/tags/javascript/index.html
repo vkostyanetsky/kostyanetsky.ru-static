@@ -12,6 +12,16 @@
 
     <meta name="description" content="" />
     
+    
+    <link rel="canonical" href="https://kostyanetsky.ru/notes/tags/javascript">
+    
+    <link rel="alternate" hreflang="ru" href="https://kostyanetsky.ru/notes/tags/javascript">
+    
+    <link rel="alternate" hreflang="en" href="https://kostyanetsky.ru/notes/en/tags/javascript">
+    
+    
+    
+
     <!-- RSS -->
 
     <link rel="alternate" type="application/rss+xml" title="Сайт Влада" href="https://kostyanetsky.ru/rss.xml" />
@@ -29,7 +39,7 @@
     <meta property="og:description" content=""/>
     <meta property="og:image" content="https://kostyanetsky.ru/assets/images/og.jpg">
     <meta property="og:type" content="article"/>
-    <meta property="og:url" content= "https://kostyanetsky.ru/notes/tags/javascript" />    
+    <meta property="og:url" content="https://kostyanetsky.ru/notes/tags/javascript" />
 
     <!-- CSS -->
      
@@ -90,9 +100,9 @@
                     
 
                     
-                    
+
                     <a
-                        href="https://kostyanetsky.me/notes/tags/javascript"
+                        href="https://kostyanetsky.ru/notes/en/tags/javascript"
                         class="inline-block text-[1rem] leading-tight text-blue-600 border-b border-current no-underline transition-opacity hover:opacity-70"
                         title="EN"
                     >
@@ -155,9 +165,9 @@
         </div>
 
         <p class="text-sm text-slate-600">
-          Показано: <span id="count" class="font-semibold text-slate-900">0</span>
+          Показано: <span id="count" class="font-semibold text-slate-900">12</span>
           <span class="text-slate-400">·</span>
-          <span id="pageInfo">Страница</span>
+          <span id="pageInfo">Страница 1 из 1</span>
         </p>
       </section>
 
@@ -569,7 +579,7 @@
 
           <div class="mt-5">
             <div class="prose-like">
-              <p>Вслед за <a href="https://kostyanetsky.ru/notes/obsidian-fastimer" rel="noopener noreferrer" target="_blank">первым</a> плагином для Obsidian пару недель назад выкатил <a href="https://github.com/vkostyanetsky/ObsidianFoodiary" rel="noopener noreferrer" target="_blank">второй</a>. Считает КБЖУ (калории, белки, жиры и углеводы) в пище. Помогает не переедать на пустом месте — всё-таки на глаз трудно оценить, сколько слопал за день, и можно ли позволить себе вон тот пончик.</p>
+              <p>Вслед за <a href="https://kostyanetsky.ru/notes/obsidian-fastimer/" rel="noopener noreferrer" target="_blank">первым</a> плагином для Obsidian пару недель назад выкатил <a href="https://github.com/vkostyanetsky/ObsidianFoodiary" rel="noopener noreferrer" target="_blank">второй</a>. Считает КБЖУ (калории, белки, жиры и углеводы) в пище. Помогает не переедать на пустом месте — всё-таки на глаз трудно оценить, сколько слопал за день, и можно ли позволить себе вон тот пончик.</p>
 <p>Короче, полезная штука, если вы:</p>
 <ol>
 <li>Толстяк (как я)</li>
@@ -741,10 +751,10 @@
 
           <div class="mt-5">
             <div class="prose-like">
-              <p>Не успел я <a href="https://kostyanetsky.ru/notes/no-more-google-fonts" rel="noopener noreferrer" target="_blank">выпилить</a> из блога Google Fonts, как пришлось отправить вдогонку встроенные твиты.</p>
+              <p>Не успел я <a href="https://kostyanetsky.ru/notes/no-more-google-fonts/" rel="noopener noreferrer" target="_blank">выпилить</a> из блога Google Fonts, как пришлось отправить вдогонку встроенные твиты.</p>
 <p>Как это работало раньше? Хотел сослаться на твит — просто вставлял на него ссылку. Скрипт сборки заменял её на HTML-блок, который находил скрипт Твиттера и заменял на текст твита (и всякими полезными ссылками). Вот в этом <a href="https://github.com/vkostyanetsky/BlogBuilder/commit/c21ef8a7bec10672406e6be57b8e734ba3ac01c5" rel="noopener noreferrer" target="_blank">коммите</a> в целом видно, как это работало.</p>
 <p>Как это работает теперь? Ну да, никак. Твиттер в России заблокирован.</p>
-<p><img alt="Штош" src="https://kostyanetsky.ru/notes/no-more-embedded-tweets/well.jpg"/></p>
+<p><img alt="Штош" src="https://kostyanetsky.ru/notes/no-more-embedded-tweets/well-ru.jpg"/></p>
 <p>Пришлось поскринить все твиты, на которые я когда-то ссылался, и добавить их в заметки в виде картинок со ссылками. Кому нужен оригинал, тот найдёт способ перейти в Твиттер, а остальные, по крайней мере, могут прочитать текст.</p>
 <p>Пара слов про техническую сторону. Скринить каждый твит вручную мне было лень, поэтому я полез в сеть, обдумывая, как автоматизировать процесс. Сначала попадались только сервисы, готовые решить проблему за какие-то жалкие десять долларов (спасибо, как-нибудь в следующий раз), но потом я набрёл на идеальный <a href="https://github.com/privatenumber/snap-tweet" rel="noopener noreferrer" target="_blank">инструмент</a>: консольный скрипт для Node.js.</p>
 <p>Ничего лишнего. Чистый функционал. Ты ему — твит. Он тебе — картинку:</p>
@@ -1067,6 +1077,7 @@
   // ------------------------------------------------------------
 
   const metaEl = document.getElementById("pageMeta");
+  const labels = {"of": "\u0438\u0437", "page": "\u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430", "search": "\u041f\u043e\u0438\u0441\u043a", "tag": "\u0422\u0435\u0433"};
   const notesJsonUrl = "https://kostyanetsky.ru/notes.json";
 
   // A tag of a pre-generated list (notes/tags/<tag>), empty for a common one.
@@ -1099,7 +1110,7 @@
   // Tag filter state (chip)
   let activeTag = pageTag || "all";
 
-  const TAG_SESSION_KEY = "notesActiveTag";
+  const TAG_SESSION_KEY = "notesActiveTag_ru";
 
   // A pre-generated list is filtered by its own tag, so a saved one has to be
   // ignored: an URL wins over a state of a previously visited page.
@@ -1159,7 +1170,7 @@
     paginationEl.classList.remove("hidden");
 
     countEl.textContent = String(totalNotes);
-    pageInfoEl.textContent = `Страница ${page} из ${totalPages}`;
+    pageInfoEl.textContent = `${labels.page} ${page} ${labels.of} ${totalPages}`;
   }
 
   function showSearchMode() {
@@ -1216,9 +1227,9 @@
     const hasQ = (q || "").trim().length > 0;
     const hasTag = tag && tag !== "all";
 
-    if (hasQ && hasTag) return `Поиск + #${normalizeTag(tag)}`;
-    if (hasTag) return `Тег: #${normalizeTag(tag)}`;
-    return "Поиск";
+    if (hasQ && hasTag) return `${labels.search} + #${normalizeTag(tag)}`;
+    if (hasTag) return `${labels.tag}: #${normalizeTag(tag)}`;
+    return labels.search;
   }
 
   async function runSearch() {
@@ -1341,5 +1352,6 @@
       </div>
     </footer>
 
+    
   </body>
 </html>

@@ -12,6 +12,16 @@
 
     <meta name="description" content="" />
     
+    
+    <link rel="canonical" href="https://kostyanetsky.ru/notes/tags/meanwhile/page-2">
+    
+    <link rel="alternate" hreflang="ru" href="https://kostyanetsky.ru/notes/tags/meanwhile/page-2">
+    
+    <link rel="alternate" hreflang="en" href="https://kostyanetsky.ru/notes/en/tags/meanwhile/page-2">
+    
+    
+    
+
     <!-- RSS -->
 
     <link rel="alternate" type="application/rss+xml" title="Сайт Влада" href="https://kostyanetsky.ru/rss.xml" />
@@ -29,7 +39,7 @@
     <meta property="og:description" content=""/>
     <meta property="og:image" content="https://kostyanetsky.ru/assets/images/og.jpg">
     <meta property="og:type" content="article"/>
-    <meta property="og:url" content= "https://kostyanetsky.ru/notes/tags/meanwhile/page-2" />    
+    <meta property="og:url" content="https://kostyanetsky.ru/notes/tags/meanwhile/page-2" />
 
     <!-- CSS -->
      
@@ -90,9 +100,9 @@
                     
 
                     
-                    
+
                     <a
-                        href="https://kostyanetsky.me/notes/tags/meanwhile/page-2"
+                        href="https://kostyanetsky.ru/notes/en/tags/meanwhile/page-2"
                         class="inline-block text-[1rem] leading-tight text-blue-600 border-b border-current no-underline transition-opacity hover:opacity-70"
                         title="EN"
                     >
@@ -155,9 +165,9 @@
         </div>
 
         <p class="text-sm text-slate-600">
-          Показано: <span id="count" class="font-semibold text-slate-900">0</span>
+          Показано: <span id="count" class="font-semibold text-slate-900">7</span>
           <span class="text-slate-400">·</span>
-          <span id="pageInfo">Страница</span>
+          <span id="pageInfo">Страница 2 из 2</span>
         </p>
       </section>
 
@@ -704,6 +714,7 @@
   // ------------------------------------------------------------
 
   const metaEl = document.getElementById("pageMeta");
+  const labels = {"of": "\u0438\u0437", "page": "\u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430", "search": "\u041f\u043e\u0438\u0441\u043a", "tag": "\u0422\u0435\u0433"};
   const notesJsonUrl = "https://kostyanetsky.ru/notes.json";
 
   // A tag of a pre-generated list (notes/tags/<tag>), empty for a common one.
@@ -736,7 +747,7 @@
   // Tag filter state (chip)
   let activeTag = pageTag || "all";
 
-  const TAG_SESSION_KEY = "notesActiveTag";
+  const TAG_SESSION_KEY = "notesActiveTag_ru";
 
   // A pre-generated list is filtered by its own tag, so a saved one has to be
   // ignored: an URL wins over a state of a previously visited page.
@@ -796,7 +807,7 @@
     paginationEl.classList.remove("hidden");
 
     countEl.textContent = String(totalNotes);
-    pageInfoEl.textContent = `Страница ${page} из ${totalPages}`;
+    pageInfoEl.textContent = `${labels.page} ${page} ${labels.of} ${totalPages}`;
   }
 
   function showSearchMode() {
@@ -853,9 +864,9 @@
     const hasQ = (q || "").trim().length > 0;
     const hasTag = tag && tag !== "all";
 
-    if (hasQ && hasTag) return `Поиск + #${normalizeTag(tag)}`;
-    if (hasTag) return `Тег: #${normalizeTag(tag)}`;
-    return "Поиск";
+    if (hasQ && hasTag) return `${labels.search} + #${normalizeTag(tag)}`;
+    if (hasTag) return `${labels.tag}: #${normalizeTag(tag)}`;
+    return labels.search;
   }
 
   async function runSearch() {
@@ -978,5 +989,6 @@
       </div>
     </footer>
 
+    
   </body>
 </html>

@@ -12,6 +12,16 @@
 
     <meta name="description" content="Про склонность Whisper по ошибке распознавать текст в полной тишине." />
     
+    
+    <link rel="canonical" href="https://kostyanetsky.ru/notes/egorova">
+    
+    <link rel="alternate" hreflang="ru" href="https://kostyanetsky.ru/notes/egorova">
+    
+    <link rel="alternate" hreflang="en" href="https://kostyanetsky.ru/notes/en/egorova">
+    
+    
+    
+
     <!-- RSS -->
 
     <link rel="alternate" type="application/rss+xml" title="Сайт Влада" href="https://kostyanetsky.ru/rss.xml" />
@@ -29,7 +39,7 @@
     <meta property="og:description" content="Про склонность Whisper по ошибке распознавать текст в полной тишине."/>
     <meta property="og:image" content="https://kostyanetsky.ru/assets/images/og.jpg">
     <meta property="og:type" content="article"/>
-    <meta property="og:url" content= "https://kostyanetsky.ru/notes/egorova" />    
+    <meta property="og:url" content="https://kostyanetsky.ru/notes/egorova" />
 
     <!-- CSS -->
      
@@ -83,16 +93,16 @@
                     
                         <a
                         title="Видите опечатку? Поправьте меня!"
-                        href="https://github.com/vkostyanetsky/kostyanetsky.ru/edit/main/notes/egorova/index.md"
+                        href="https://github.com/vkostyanetsky/kostyanetsky.ru/edit/main/notes/egorova/ru.md"
                         class="inline-block text-[1.35rem] leading-none text-blue-600 no-underline transition-opacity hover:opacity-70"
                         >✎</a>
                     
                     
 
                     
-                    
+
                     <a
-                        href="https://kostyanetsky.me/notes/egorova"
+                        href="https://kostyanetsky.ru/notes/en/egorova"
                         class="inline-block text-[1rem] leading-tight text-blue-600 border-b border-current no-underline transition-opacity hover:opacity-70"
                         title="EN"
                     >
@@ -164,7 +174,7 @@
 </blockquote>
 <p>И что хуже, <strong>продолжает выдавать это даже тогда, когда начинается уже вполне разборчивая речь</strong>.</p>
 <p>Это здорово раздражало, так что пришлось разобраться.</p>
-<p><img alt="Да кто такая эта ваша Егорова" src="https://kostyanetsky.ru/notes/egorova/egorova.png"/></p>
+<p><img alt="Да кто такая эта ваша Егорова" src="https://kostyanetsky.ru/notes/egorova/egorova-ru.png"/></p>
 <h2>Почему тишина так распознается?</h2>
 <p>Под капотом у Whisper — мощная языковая модель, которая пытается подобрать наиболее вероятный текст с учётом аудио и уже распознанного контекста. В общем случае это работает как надо: модель хорошо понимает речь, контекст, имена и сложные фразы. </p>
 <p>Но если на входе тишина, шум или что-то невнятное, звук почти перестаёт быть ей полезен. И вот тут модель начинает гадать: какой текст здесь вообще мог бы быть, хм? Обучена она на гигантском датасете аудио с текстовыми расшифровками, которые OpenAI натаскала со всего интернета (порядка 700 тысяч часов, если не путаю).</p>
@@ -242,5 +252,6 @@
       </div>
     </footer>
 
+    
   </body>
 </html>

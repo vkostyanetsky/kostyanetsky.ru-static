@@ -12,6 +12,16 @@
 
     <meta name="description" content="Время назад я примеривался к поискам уязвимостей в коде скриптами на bash и выдал слишком сложное решение. Можно проще!" />
     
+    
+    <link rel="canonical" href="https://kostyanetsky.ru/notes/recursive-search">
+    
+    <link rel="alternate" hreflang="ru" href="https://kostyanetsky.ru/notes/recursive-search">
+    
+    <link rel="alternate" hreflang="en" href="https://kostyanetsky.ru/notes/en/recursive-search">
+    
+    
+    
+
     <!-- RSS -->
 
     <link rel="alternate" type="application/rss+xml" title="Сайт Влада" href="https://kostyanetsky.ru/rss.xml" />
@@ -29,7 +39,7 @@
     <meta property="og:description" content="Время назад я примеривался к поискам уязвимостей в коде скриптами на bash и выдал слишком сложное решение. Можно проще!"/>
     <meta property="og:image" content="https://kostyanetsky.ru/assets/images/og.jpg">
     <meta property="og:type" content="article"/>
-    <meta property="og:url" content= "https://kostyanetsky.ru/notes/recursive-search" />    
+    <meta property="og:url" content="https://kostyanetsky.ru/notes/recursive-search" />
 
     <!-- CSS -->
      
@@ -83,16 +93,16 @@
                     
                         <a
                         title="Видите опечатку? Поправьте меня!"
-                        href="https://github.com/vkostyanetsky/kostyanetsky.ru/edit/main/notes/recursive-search/index.md"
+                        href="https://github.com/vkostyanetsky/kostyanetsky.ru/edit/main/notes/recursive-search/ru.md"
                         class="inline-block text-[1.35rem] leading-none text-blue-600 no-underline transition-opacity hover:opacity-70"
                         >✎</a>
                     
                     
 
                     
-                    
+
                     <a
-                        href="https://kostyanetsky.me/notes/recursive-search"
+                        href="https://kostyanetsky.ru/notes/en/recursive-search"
                         class="inline-block text-[1rem] leading-tight text-blue-600 border-b border-current no-underline transition-opacity hover:opacity-70"
                         title="EN"
                     >
@@ -160,8 +170,8 @@
 
           <div class="mt-5">
             <div class="prose-like">
-              <p>Время назад я <a href="https://kostyanetsky.ru/notes/vulnerabilities" rel="noopener noreferrer" target="_blank">примеривался</a> к поискам уязвимостей в коде скриптами на bash (звучит грозно, но это просто рекурсивный поиск текста с помощью регулярных выражений). Скрипты-то я тогда написал, но, как сегодня понял — несколько… Ректально, кхм. Для решения хватает одного egrep! То есть из связки find, xargs и egrep можно выкинуть два компонента из трех.</p>
-<p>Например, сегодня у нас возникла проблема: конфигурация перестала собираться в последнем релизе EDT. Подозрение пало на битые GUID — ссылки на объекты метаданных, удаленные из конфигурации. Платформа не всегда справляется с их вычисткой после того, как удалит сами объекты; я уже пару раз писал про это (например, <a href="https://kostyanetsky.ru/notes/designer-error-investigation" rel="noopener noreferrer" target="_blank">здесь</a> или <a href="https://kostyanetsky.ru/notes/unresolved-gopher" rel="noopener noreferrer" target="_blank">вот тут</a>).</p>
+              <p>Время назад я <a href="https://kostyanetsky.ru/notes/vulnerabilities/" rel="noopener noreferrer" target="_blank">примеривался</a> к поискам уязвимостей в коде скриптами на bash (звучит грозно, но это просто рекурсивный поиск текста с помощью регулярных выражений). Скрипты-то я тогда написал, но, как сегодня понял — несколько… Ректально, кхм. Для решения хватает одного egrep! То есть из связки find, xargs и egrep можно выкинуть два компонента из трех.</p>
+<p>Например, сегодня у нас возникла проблема: конфигурация перестала собираться в последнем релизе EDT. Подозрение пало на битые GUID — ссылки на объекты метаданных, удаленные из конфигурации. Платформа не всегда справляется с их вычисткой после того, как удалит сами объекты; я уже пару раз писал про это (например, <a href="https://kostyanetsky.ru/notes/designer-error-investigation/" rel="noopener noreferrer" target="_blank">здесь</a> или <a href="https://kostyanetsky.ru/notes/unresolved-gopher/" rel="noopener noreferrer" target="_blank">вот тут</a>).</p>
 <p>В общем, мы решили порыться в выгрузке конфигурации — найти GUID'ы и оценить, все ли они находятся там, где положено. Общее решение — одна-единственная команда:</p>
 <pre><code>egrep -rn '.{8}-.{4}-.{4}-.{4}-.{12}' dump
 </code></pre>
@@ -224,5 +234,6 @@
       </div>
     </footer>
 
+    
   </body>
 </html>

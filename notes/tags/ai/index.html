@@ -12,6 +12,16 @@
 
     <meta name="description" content="" />
     
+    
+    <link rel="canonical" href="https://kostyanetsky.ru/notes/tags/ai">
+    
+    <link rel="alternate" hreflang="ru" href="https://kostyanetsky.ru/notes/tags/ai">
+    
+    <link rel="alternate" hreflang="en" href="https://kostyanetsky.ru/notes/en/tags/ai">
+    
+    
+    
+
     <!-- RSS -->
 
     <link rel="alternate" type="application/rss+xml" title="Сайт Влада" href="https://kostyanetsky.ru/rss.xml" />
@@ -29,7 +39,7 @@
     <meta property="og:description" content=""/>
     <meta property="og:image" content="https://kostyanetsky.ru/assets/images/og.jpg">
     <meta property="og:type" content="article"/>
-    <meta property="og:url" content= "https://kostyanetsky.ru/notes/tags/ai" />    
+    <meta property="og:url" content="https://kostyanetsky.ru/notes/tags/ai" />
 
     <!-- CSS -->
      
@@ -90,9 +100,9 @@
                     
 
                     
-                    
+
                     <a
-                        href="https://kostyanetsky.me/notes/tags/ai"
+                        href="https://kostyanetsky.ru/notes/en/tags/ai"
                         class="inline-block text-[1rem] leading-tight text-blue-600 border-b border-current no-underline transition-opacity hover:opacity-70"
                         title="EN"
                     >
@@ -155,9 +165,9 @@
         </div>
 
         <p class="text-sm text-slate-600">
-          Показано: <span id="count" class="font-semibold text-slate-900">0</span>
+          Показано: <span id="count" class="font-semibold text-slate-900">9</span>
           <span class="text-slate-400">·</span>
-          <span id="pageInfo">Страница</span>
+          <span id="pageInfo">Страница 1 из 1</span>
         </p>
       </section>
 
@@ -391,7 +401,7 @@
 </blockquote>
 <p>И что хуже, <strong>продолжает выдавать это даже тогда, когда начинается уже вполне разборчивая речь</strong>.</p>
 <p>Это здорово раздражало, так что пришлось разобраться.</p>
-<p><img alt="Да кто такая эта ваша Егорова" src="https://kostyanetsky.ru/notes/egorova/egorova.png"/></p>
+<p><img alt="Да кто такая эта ваша Егорова" src="https://kostyanetsky.ru/notes/egorova/egorova-ru.png"/></p>
 <h2>Почему тишина так распознается?</h2>
 <p>Под капотом у Whisper — мощная языковая модель, которая пытается подобрать наиболее вероятный текст с учётом аудио и уже распознанного контекста. В общем случае это работает как надо: модель хорошо понимает речь, контекст, имена и сложные фразы. </p>
 <p>Но если на входе тишина, шум или что-то невнятное, звук почти перестаёт быть ей полезен. И вот тут модель начинает гадать: какой текст здесь вообще мог бы быть, хм? Обучена она на гигантском датасете аудио с текстовыми расшифровками, которые OpenAI натаскала со всего интернета (порядка 700 тысяч часов, если не путаю).</p>
@@ -630,7 +640,7 @@
 
           <div class="mt-5">
             <div class="prose-like">
-              <p>Записывать все встречи я, судя по моим же <a href="https://kostyanetsky.ru/notes/video-recording" rel="noopener noreferrer" target="_blank">заметкам</a>, начал ещё в 2020-м. Видео всегда точнее памяти, а ткнуть на «Start Recording» в <a href="https://obsproject.com" rel="noopener noreferrer" target="_blank">OBS</a> — самый дешёвый способ не потерять какую-нибудь ценную инфу.</p>
+              <p>Записывать все встречи я, судя по моим же <a href="https://kostyanetsky.ru/notes/video-recording/" rel="noopener noreferrer" target="_blank">заметкам</a>, начал ещё в 2020-м. Видео всегда точнее памяти, а ткнуть на «Start Recording» в <a href="https://obsproject.com" rel="noopener noreferrer" target="_blank">OBS</a> — самый дешёвый способ не потерять какую-нибудь ценную инфу.</p>
 <p>Минусы, впрочем, очевидны — с видео нельзя быстро ухватить суть встречи, по нему невозможен быстрый поиск, оно много весит, в нём легко засветить что-то личное и так далее. Чтобы частично компенсировать это, я в течение встреч тезисно помечал ключевые моменты, а потом либо перекидывал в задачник, либо делал себе что-то вроде саммари: с кем встречался, что обсуждали, какие решения подобрали. Если что-то забыл или упустил детали — сверялся с видео.</p>
 <p>Однако этот метод тоже не идеален. Создание конспекта (даже тезисного) отъедает фокус от самой встречи. Кроме того, про какие-нибудь забытые по ходу дела подробности можно узнать слишком поздно.</p>
 <p><img alt="Забыл" src="https://kostyanetsky.ru/notes/autosummary/forgot.jpg"/></p>
@@ -900,6 +910,7 @@ whisper "D:\audio.wav" --model small --language Russian --output_format txt
   // ------------------------------------------------------------
 
   const metaEl = document.getElementById("pageMeta");
+  const labels = {"of": "\u0438\u0437", "page": "\u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430", "search": "\u041f\u043e\u0438\u0441\u043a", "tag": "\u0422\u0435\u0433"};
   const notesJsonUrl = "https://kostyanetsky.ru/notes.json";
 
   // A tag of a pre-generated list (notes/tags/<tag>), empty for a common one.
@@ -932,7 +943,7 @@ whisper "D:\audio.wav" --model small --language Russian --output_format txt
   // Tag filter state (chip)
   let activeTag = pageTag || "all";
 
-  const TAG_SESSION_KEY = "notesActiveTag";
+  const TAG_SESSION_KEY = "notesActiveTag_ru";
 
   // A pre-generated list is filtered by its own tag, so a saved one has to be
   // ignored: an URL wins over a state of a previously visited page.
@@ -992,7 +1003,7 @@ whisper "D:\audio.wav" --model small --language Russian --output_format txt
     paginationEl.classList.remove("hidden");
 
     countEl.textContent = String(totalNotes);
-    pageInfoEl.textContent = `Страница ${page} из ${totalPages}`;
+    pageInfoEl.textContent = `${labels.page} ${page} ${labels.of} ${totalPages}`;
   }
 
   function showSearchMode() {
@@ -1049,9 +1060,9 @@ whisper "D:\audio.wav" --model small --language Russian --output_format txt
     const hasQ = (q || "").trim().length > 0;
     const hasTag = tag && tag !== "all";
 
-    if (hasQ && hasTag) return `Поиск + #${normalizeTag(tag)}`;
-    if (hasTag) return `Тег: #${normalizeTag(tag)}`;
-    return "Поиск";
+    if (hasQ && hasTag) return `${labels.search} + #${normalizeTag(tag)}`;
+    if (hasTag) return `${labels.tag}: #${normalizeTag(tag)}`;
+    return labels.search;
   }
 
   async function runSearch() {
@@ -1174,5 +1185,6 @@ whisper "D:\audio.wav" --model small --language Russian --output_format txt
       </div>
     </footer>
 
+    
   </body>
 </html>

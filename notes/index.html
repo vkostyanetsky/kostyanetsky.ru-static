@@ -12,6 +12,16 @@
 
     <meta name="description" content="" />
     
+    
+    <link rel="canonical" href="https://kostyanetsky.ru/notes">
+    
+    <link rel="alternate" hreflang="ru" href="https://kostyanetsky.ru/notes">
+    
+    <link rel="alternate" hreflang="en" href="https://kostyanetsky.ru/notes/en">
+    
+    
+    
+
     <!-- RSS -->
 
     <link rel="alternate" type="application/rss+xml" title="Сайт Влада" href="https://kostyanetsky.ru/rss.xml" />
@@ -29,7 +39,7 @@
     <meta property="og:description" content=""/>
     <meta property="og:image" content="https://kostyanetsky.ru/assets/images/og.jpg">
     <meta property="og:type" content="article"/>
-    <meta property="og:url" content= "https://kostyanetsky.ru/notes" />    
+    <meta property="og:url" content="https://kostyanetsky.ru/notes" />
 
     <!-- CSS -->
      
@@ -90,9 +100,9 @@
                     
 
                     
-                    
+
                     <a
-                        href="https://kostyanetsky.me/notes"
+                        href="https://kostyanetsky.ru/notes/en"
                         class="inline-block text-[1rem] leading-tight text-blue-600 border-b border-current no-underline transition-opacity hover:opacity-70"
                         title="EN"
                     >
@@ -155,9 +165,9 @@
         </div>
 
         <p class="text-sm text-slate-600">
-          Показано: <span id="count" class="font-semibold text-slate-900">0</span>
+          Показано: <span id="count" class="font-semibold text-slate-900">20</span>
           <span class="text-slate-400">·</span>
-          <span id="pageInfo">Страница</span>
+          <span id="pageInfo">Страница 1 из 12</span>
         </p>
       </section>
 
@@ -481,7 +491,7 @@ SQL:    dddd eeeeeeeeeeee cccc bbbb aaaaaaaa
 </blockquote>
 <p>И что хуже, <strong>продолжает выдавать это даже тогда, когда начинается уже вполне разборчивая речь</strong>.</p>
 <p>Это здорово раздражало, так что пришлось разобраться.</p>
-<p><img alt="Да кто такая эта ваша Егорова" src="https://kostyanetsky.ru/notes/egorova/egorova.png"/></p>
+<p><img alt="Да кто такая эта ваша Егорова" src="https://kostyanetsky.ru/notes/egorova/egorova-ru.png"/></p>
 <h2>Почему тишина так распознается?</h2>
 <p>Под капотом у Whisper — мощная языковая модель, которая пытается подобрать наиболее вероятный текст с учётом аудио и уже распознанного контекста. В общем случае это работает как надо: модель хорошо понимает речь, контекст, имена и сложные фразы. </p>
 <p>Но если на входе тишина, шум или что-то невнятное, звук почти перестаёт быть ей полезен. И вот тут модель начинает гадать: какой текст здесь вообще мог бы быть, хм? Обучена она на гигантском датасете аудио с текстовыми расшифровками, которые OpenAI натаскала со всего интернета (порядка 700 тысяч часов, если не путаю).</p>
@@ -854,7 +864,7 @@ SQL:    dddd eeeeeeeeeeee cccc bbbb aaaaaaaa
           <div class="mt-5">
             <div class="prose-like">
               <p>В последнем релизе <a href="https://firstbit.ae" rel="noopener noreferrer" target="_blank">нашей ERP</a> мы оптимизировали несколько тяжелых динамических списков (заказы, инвойсы, проформа инвойсы и так далее). Там накопился приличный техдолг, в основном — горы вспомогательных таблиц, прикрученных к основным запросам (контактная информация, технические реквизиты, остатки, обороты и так далее). В итоге даже в сравнительно небольших приложениях оптимизатор СУБД начинал выдавать бредни вместо планов запроса и мало-помалу платить за это ресурсами стало совсем неприятно.</p>
-<p>В общем, запатчили через несколько разных подходов, один из них — подгрузка дополнительных данных в обработчике <code>ПриПолученииДанныхНаСервере()</code> (я про него недавно <a href="https://kostyanetsky.ru/notes/desire-paths" rel="noopener noreferrer" target="_blank">вспоминал</a>, кстати). Написали удобный фреймворк вокруг фичи, внедрили, потестировали и... В общем, сидим с кислыми минами. </p>
+<p>В общем, запатчили через несколько разных подходов, один из них — подгрузка дополнительных данных в обработчике <code>ПриПолученииДанныхНаСервере()</code> (я про него недавно <a href="https://kostyanetsky.ru/notes/desire-paths/" rel="noopener noreferrer" target="_blank">вспоминал</a>, кстати). Написали удобный фреймворк вокруг фичи, внедрили, потестировали и... В общем, сидим с кислыми минами. </p>
 <p>Нет, с производительностью и правда стало сильно лучше. Запрос к тяжелым виртуальным таблицам можно затюнить просто идеально. Проблема в другом: значения полей, которые заполняет этот обработчик, не пробрасываются в стандартные механики динамического списка. То есть для них не работает поиск, сортировка и группировка.</p>
 <p>Например, вводим значение, которое видим в колонке, а строка не находится. Или находятся не все строки. Или находятся строки, которые не должны были найтись. Для пользователя это выглядит отвратительно, ну баг и баг же: визуально-то такие поля никак не отличаются. Как ты ему объяснишь, что это особенность работы механизма платформы™? </p>
 <p>Исключишь такое поле из механизмов, которые с ними работать не могут — будет ещё чище. Например, попытаешься отсортировать — получишь здоровенную ошибку. Опять же, объяснить, почему на этой колонке с суммой вылетает ошибка, а на соседней сортировка прекрасно работает — задача со звездочкой.</p>
@@ -958,7 +968,7 @@ SQL:    dddd eeeeeeeeeeee cccc bbbb aaaaaaaa
 
           <div class="mt-5">
             <div class="prose-like">
-              <p>Записывать все встречи я, судя по моим же <a href="https://kostyanetsky.ru/notes/video-recording" rel="noopener noreferrer" target="_blank">заметкам</a>, начал ещё в 2020-м. Видео всегда точнее памяти, а ткнуть на «Start Recording» в <a href="https://obsproject.com" rel="noopener noreferrer" target="_blank">OBS</a> — самый дешёвый способ не потерять какую-нибудь ценную инфу.</p>
+              <p>Записывать все встречи я, судя по моим же <a href="https://kostyanetsky.ru/notes/video-recording/" rel="noopener noreferrer" target="_blank">заметкам</a>, начал ещё в 2020-м. Видео всегда точнее памяти, а ткнуть на «Start Recording» в <a href="https://obsproject.com" rel="noopener noreferrer" target="_blank">OBS</a> — самый дешёвый способ не потерять какую-нибудь ценную инфу.</p>
 <p>Минусы, впрочем, очевидны — с видео нельзя быстро ухватить суть встречи, по нему невозможен быстрый поиск, оно много весит, в нём легко засветить что-то личное и так далее. Чтобы частично компенсировать это, я в течение встреч тезисно помечал ключевые моменты, а потом либо перекидывал в задачник, либо делал себе что-то вроде саммари: с кем встречался, что обсуждали, какие решения подобрали. Если что-то забыл или упустил детали — сверялся с видео.</p>
 <p>Однако этот метод тоже не идеален. Создание конспекта (даже тезисного) отъедает фокус от самой встречи. Кроме того, про какие-нибудь забытые по ходу дела подробности можно узнать слишком поздно.</p>
 <p><img alt="Забыл" src="https://kostyanetsky.ru/notes/autosummary/forgot.jpg"/></p>
@@ -1097,7 +1107,7 @@ whisper "D:\audio.wav" --model small --language Russian --output_format txt
 
           <div class="mt-5">
             <div class="prose-like">
-              <p>В конце года выкатили для нашего внутреннего инструмента (я уже вскользь <a href="https://kostyanetsky.ru/notes/easter-eggs" rel="noopener noreferrer" target="_blank">писал</a> о нём) большой апдейт, дающий коллегам адекватный доступ к бэкапам пользовательских приложений. Бэкапы в SaaS-компании нужны всем и всегда — для разработки, для тестирования, для расследования проблем, да много для чего. Без адекватного учёта процесс превращается в зоопарк, когда три человека в один момент времени создают три запроса на практически одинаковые копии одной и той же базы. Задача, конечно, решается, но ресурсов прожрано в три раза больше, чем хотелось бы.</p>
+              <p>В конце года выкатили для нашего внутреннего инструмента (я уже вскользь <a href="https://kostyanetsky.ru/notes/easter-eggs/" rel="noopener noreferrer" target="_blank">писал</a> о нём) большой апдейт, дающий коллегам адекватный доступ к бэкапам пользовательских приложений. Бэкапы в SaaS-компании нужны всем и всегда — для разработки, для тестирования, для расследования проблем, да много для чего. Без адекватного учёта процесс превращается в зоопарк, когда три человека в один момент времени создают три запроса на практически одинаковые копии одной и той же базы. Задача, конечно, решается, но ресурсов прожрано в три раза больше, чем хотелось бы.</p>
 <p>У нас уже было решение на базе UI Битрикса, но в силу, э-э, особенностей развития этого продукта оно приносило больше боли, чем пользы. Поэтому мы переосмыслили процесс и всё переписали. На фронте — 1C, на бэке — PostgREST, PostgreSQL, PowerShell и много чего ещё. Логика довольно сложная, но у пользователя — простой и дружелюбный UI, через который можно заказать бэкап буквально в два нажатия.</p>
 <p>Выбрать можно один из трёх видов бэкапов:</p>
 <ul>
@@ -1230,7 +1240,7 @@ For Each Table1Row In Table1 Do
 
           <div class="mt-5">
             <div class="prose-like">
-              <p>Переписал с помощью <a href="https://help.obsidian.md/bases" rel="noopener noreferrer" target="_blank">Obsidian Bases</a> свой прошлогодний <a href="https://kostyanetsky.ru/notes/obsidian-foodiary" rel="noopener noreferrer" target="_blank">плагин</a>, считающий калории, белки, жиры и углеводы в пище. Получилось сильно более гибкая и настраиваемая штука, чем в виде плагина — не нужно ничего переписывать, собирать и релизить, если вдруг решил посчитать клетчатку в еде или просто подвигать колонки в отчёте.</p>
+              <p>Переписал с помощью <a href="https://help.obsidian.md/bases" rel="noopener noreferrer" target="_blank">Obsidian Bases</a> свой прошлогодний <a href="https://kostyanetsky.ru/notes/obsidian-foodiary/" rel="noopener noreferrer" target="_blank">плагин</a>, считающий калории, белки, жиры и углеводы в пище. Получилось сильно более гибкая и настраиваемая штука, чем в виде плагина — не нужно ничего переписывать, собирать и релизить, если вдруг решил посчитать клетчатку в еде или просто подвигать колонки в отчёте.</p>
 <p>Ну и симпатичная, да:</p>
 <p><img alt="UI" src="https://kostyanetsky.ru/notes/obsidian-foodiary-bases/base.png"/></p>
 <p>Все необходимые настройки и скрипты — в <a href="https://github.com/vkostyanetsky/ObsidianVaultTemplates/tree/main/Foodiary" rel="noopener noreferrer" target="_blank">репозитории</a> на Github'е; инструкция <a href="https://github.com/vkostyanetsky/ObsidianVaultTemplates/blob/main/Foodiary/README.ru.md" rel="noopener noreferrer" target="_blank">переведена</a> на русский язык.</p>
@@ -1657,6 +1667,7 @@ CREATE NONCLUSTERED INDEX IX_DataHistoryVersions_MetadataVersionNumber
   // ------------------------------------------------------------
 
   const metaEl = document.getElementById("pageMeta");
+  const labels = {"of": "\u0438\u0437", "page": "\u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430", "search": "\u041f\u043e\u0438\u0441\u043a", "tag": "\u0422\u0435\u0433"};
   const notesJsonUrl = "https://kostyanetsky.ru/notes.json";
 
   // A tag of a pre-generated list (notes/tags/<tag>), empty for a common one.
@@ -1689,7 +1700,7 @@ CREATE NONCLUSTERED INDEX IX_DataHistoryVersions_MetadataVersionNumber
   // Tag filter state (chip)
   let activeTag = pageTag || "all";
 
-  const TAG_SESSION_KEY = "notesActiveTag";
+  const TAG_SESSION_KEY = "notesActiveTag_ru";
 
   // A pre-generated list is filtered by its own tag, so a saved one has to be
   // ignored: an URL wins over a state of a previously visited page.
@@ -1749,7 +1760,7 @@ CREATE NONCLUSTERED INDEX IX_DataHistoryVersions_MetadataVersionNumber
     paginationEl.classList.remove("hidden");
 
     countEl.textContent = String(totalNotes);
-    pageInfoEl.textContent = `Страница ${page} из ${totalPages}`;
+    pageInfoEl.textContent = `${labels.page} ${page} ${labels.of} ${totalPages}`;
   }
 
   function showSearchMode() {
@@ -1806,9 +1817,9 @@ CREATE NONCLUSTERED INDEX IX_DataHistoryVersions_MetadataVersionNumber
     const hasQ = (q || "").trim().length > 0;
     const hasTag = tag && tag !== "all";
 
-    if (hasQ && hasTag) return `Поиск + #${normalizeTag(tag)}`;
-    if (hasTag) return `Тег: #${normalizeTag(tag)}`;
-    return "Поиск";
+    if (hasQ && hasTag) return `${labels.search} + #${normalizeTag(tag)}`;
+    if (hasTag) return `${labels.tag}: #${normalizeTag(tag)}`;
+    return labels.search;
   }
 
   async function runSearch() {
@@ -1931,5 +1942,6 @@ CREATE NONCLUSTERED INDEX IX_DataHistoryVersions_MetadataVersionNumber
       </div>
     </footer>
 
+    
   </body>
 </html>

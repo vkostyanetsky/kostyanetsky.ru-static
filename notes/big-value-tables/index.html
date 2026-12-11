@@ -12,6 +12,16 @@
 
     <meta name="description" content="Пока писал про поиск строк на клиенте, вспомнил ещё один нюанс, связанный с большими коллекциями на управляемых формах." />
     
+    
+    <link rel="canonical" href="https://kostyanetsky.ru/notes/big-value-tables">
+    
+    <link rel="alternate" hreflang="ru" href="https://kostyanetsky.ru/notes/big-value-tables">
+    
+    <link rel="alternate" hreflang="en" href="https://kostyanetsky.ru/notes/en/big-value-tables">
+    
+    
+    
+
     <!-- RSS -->
 
     <link rel="alternate" type="application/rss+xml" title="Сайт Влада" href="https://kostyanetsky.ru/rss.xml" />
@@ -29,7 +39,7 @@
     <meta property="og:description" content="Пока писал про поиск строк на клиенте, вспомнил ещё один нюанс, связанный с большими коллекциями на управляемых формах."/>
     <meta property="og:image" content="https://kostyanetsky.ru/assets/images/og.jpg">
     <meta property="og:type" content="article"/>
-    <meta property="og:url" content= "https://kostyanetsky.ru/notes/big-value-tables" />    
+    <meta property="og:url" content="https://kostyanetsky.ru/notes/big-value-tables" />
 
     <!-- CSS -->
      
@@ -83,16 +93,16 @@
                     
                         <a
                         title="Видите опечатку? Поправьте меня!"
-                        href="https://github.com/vkostyanetsky/kostyanetsky.ru/edit/main/notes/big-value-tables/index.md"
+                        href="https://github.com/vkostyanetsky/kostyanetsky.ru/edit/main/notes/big-value-tables/ru.md"
                         class="inline-block text-[1.35rem] leading-none text-blue-600 no-underline transition-opacity hover:opacity-70"
                         >✎</a>
                     
                     
 
                     
-                    
+
                     <a
-                        href="https://kostyanetsky.me/notes/big-value-tables"
+                        href="https://kostyanetsky.ru/notes/en/big-value-tables"
                         class="inline-block text-[1rem] leading-tight text-blue-600 border-b border-current no-underline transition-opacity hover:opacity-70"
                         title="EN"
                     >
@@ -154,7 +164,7 @@
 
           <div class="mt-5">
             <div class="prose-like">
-              <p>Пока писал про <a href="https://kostyanetsky.ru/notes/find-rows-at-client" rel="noopener noreferrer" target="_blank">поиск строк</a> на клиенте, вспомнил ещё один нюанс, связанный с данными на управляемых формах — тоже про передачу между клиентом и сервером.</p>
+              <p>Пока писал про <a href="https://kostyanetsky.ru/notes/find-rows-at-client/" rel="noopener noreferrer" target="_blank">поиск строк</a> на клиенте, вспомнил ещё один нюанс, связанный с данными на управляемых формах — тоже про передачу между клиентом и сервером.</p>
 <p>Допустим, нам по условиям задачи нужно оперировать сравнительно большими (тысячи строк) таблицами значений. Это могут быть данные, которые в общем случае не нужно показывать пользователю: например, параметры расчета цен, информация о продажах и закупках, что-то ещё. Логично создать такие таблицы в виде атрибутов формы — хотя бы потому, что можно использовать удобный конструктор.</p>
 <p>Но когда платформа решит передать такую таблицу на сервер, начнутся проблемы. Дело в том, что передавать она будет не простой и компактный объект ТаблицаЗначений, а весьма насыщенный ДанныеФормыКоллекция. Разница колоссальна — на одном из наших проектов траты на такой обмен данными составляли порядка 40% от всего времени работы ключевой операции.</p>
 <p>Решение достаточно очевидно — не использовать атрибуты формы вообще. Вместо этого создавать таблицы значений с помощью кода (например, в обработчике ПриСозданииНаСервере), закидывать их во временное хранилище, а в атрибутах формы хранить только адреса хранилища. Таким образом при необходимости поработать с таблицей на сервер отправляется только строка с адресом, и расходы на сериализацию и обмен данными начинают стремиться к нулю. На сервере извлекаем таблицу, читаем данные, изменяем их, если нужно, и сохраняем обратно во временное хранилище — по тому же адресу.</p>
@@ -213,5 +223,6 @@
       </div>
     </footer>
 
+    
   </body>
 </html>

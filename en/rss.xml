@@ -1,0 +1,221 @@
+﻿<rss version="2.0">
+    <channel>    
+        <title>Vlad Kostyanetsky</title>
+        <description>Hello! My name is Vlad, I&#39;m business app developer.</description>
+        <language>en</language>
+        <link>https://kostyanetsky.ru/en</link>
+        
+        <lastBuildDate>Sat, 17 Oct 2026 19:24:11 +0000</lastBuildDate>
+        
+        
+        <item>
+            <title>UUID In 1C&#39;s DB</title>
+            <link>https://kostyanetsky.ru/notes/en/reordered-uuid</link>
+            <guid isPermaLink="false">note-reordered-uuid-en</guid>
+            <pubDate>Sat, 17 Oct 2026 19:24:11 +0000</pubDate>
+            <description>&lt;p&gt;I was patching up our 1cFresh setup again (more trouble with data history — I&#39;ll tell that story sometime) when I ran into the platform&#39;s little UUID storage trick once more. Figured I&#39;d write about it.&lt;/p&gt;
+&lt;p&gt;Long story short, UUIDs for metadata objects, just like those for regular object references, are stored in a 1C database as sixteen bytes. Except when you look at those bytes, they don&#39;t look anything like the UUIDs you&#39;re used to: for example, &lt;code&gt;8e1f9db8-4be2-11ed-a101-2c4d5450919d&lt;/code&gt; shows up in the database as &lt;code&gt;0xA1012C4D5450919D11ED4BE28E1F9DB8&lt;/code&gt;. The first time I saw this, I thought: some kind of hash, or a bit of little-endian wizardry.&lt;/p&gt;
+&lt;p&gt;What the platform actually does is rearrange the UUID groups while keeping the byte order within each group intact:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;UUID:   aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
+SQL:    dddd eeeeeeeeeeee cccc bbbb aaaaaaaa
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Why? My guess is that it&#39;s an attempt to make database indexes work more efficiently. The thing is, the platform uses UUID v1 when automatically generating references for documents, catalog items, and similar objects. These UUIDs are time-based, with the timestamp split into three parts. The low part comes first, followed by the middle and high parts:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;8e1f9db8-4be2-11ed-a101-2c4d5450919d
+│        │    │    │    │
+│        │    │    │    └─ Node ID (48 bits)
+│        │    │    └────── Clock sequence + variant (16 bits)
+│        │    └─────────── Time high + version (16 bits)
+│        └──────────────── Time mid (16 bits)
+└───────────────────────── Time low (32 bits)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;In a 1C database, the same UUID looks like this:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;0xA1012C4D5450919D11ED4BE28E1F9DB8
+  │   │           │   │   │
+  │   │           │   │   └─ Time low (32 bits)
+  │   │           │   └───── Time mid (16 bits)
+  │   │           └───────── Time high + version (16 bits)
+  │   └───────────────────── Node ID (48 bits)
+  └───────────────────────── Clock sequence + variant (16 bits)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;So the rearrangement puts the timestamp parts in order from most to least significant. With the same clock sequence and Node ID, a later timestamp gives you a larger binary UUID value.&lt;/p&gt;
+&lt;p&gt;References form part of index keys. When keys arrive in a random order, new entries land all over the B-tree. If the target index page is already full, it has to be split: allocate a new page, move some entries over, and update the links in the tree. That&#39;s called a page split, and it can increase index fragmentation and hurt performance — both immediately and down the road.&lt;/p&gt;
+&lt;p&gt;With mostly increasing keys, though, new entries usually go at the end of the index. Pages fill up more sequentially, and inserts are often cheaper.&lt;/p&gt;
+&lt;p&gt;(of course, lots of concurrent inserts bring another problem: everyone wants to write to that same last page and starts elbowing each other out of the way, but that&#39;s a story for another day)&lt;/p&gt;
+&lt;p&gt;(love stuff like this: you&#39;re just staring at some weird little bunch of bytes in a database, and then you start to see what looks like a perfectly reasonable architectural decision made by some unknown developer years ago)&lt;/p&gt;</description>
+        </item>
+        
+        <item>
+            <title>The Yegorova Phenomenon</title>
+            <link>https://kostyanetsky.ru/notes/en/egorova</link>
+            <guid isPermaLink="false">note-egorova-en</guid>
+            <pubDate>Sat, 22 Aug 2026 22:23:03 +0000</pubDate>
+            <description>&lt;p&gt;I&#39;ve been &lt;a href=&#34;https://kostyanetsky.ru/notes/en/autosummary&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;using&lt;/a&gt; Whisper pretty much nonstop for meeting transcription over the past six months, and I&#39;ve noticed a funny effect: the bigger the model, the better it is at recognizing actual speech — and the more confidently it makes shit up when there is no speech at all.&lt;/p&gt;
+&lt;p&gt;For example, this often happens at the beginning of a webinar or a meeting while people are still joining. It&#39;s quiet, nobody is talking, maybe someone is loudly sipping coffee. And then Whisper suddenly starts spitting out something like this:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Subtitle editor A. Sinetskaya, proofreader A. Yegorova&lt;br/&gt;
+Subtitle editor A. Sinetskaya, proofreader A. Yegorova&lt;br/&gt;
+Subtitle editor A. Sinetskaya, proofreader A. Yegorova&lt;br/&gt;
+Subtitle editor A. Sinetskaya, proofreader A. Yegorova  &lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;And worse, &lt;strong&gt;it sometimes keeps doing this even after perfectly intelligible speech has started&lt;/strong&gt;.&lt;/p&gt;
+&lt;p&gt;This got annoying enough that I finally went down the rabbit hole.&lt;/p&gt;
+&lt;p&gt;&lt;img alt=&#34;Who the hell is this Yegorova anyway&#34; src=&#34;https://kostyanetsky.ru/notes/en/egorova/egorova-en.png&#34;/&gt;&lt;/p&gt;
+&lt;h2&gt;Why does it transcribe silence like that?&lt;/h2&gt;
+&lt;p&gt;Whisper isn&#39;t just a sound-to-text recognizer. Under the hood, there&#39;s a pretty powerful language model trying to predict the most likely text based on both the audio and the context it has already transcribed. Most of the time, that&#39;s exactly what you want: it handles speech, context, names, and complicated phrases remarkably well.&lt;/p&gt;
+&lt;p&gt;But if the input is silence, noise, or some unintelligible mumbling, the audio stops being very useful. And that&#39;s where the model starts guessing: okay, what kind of text could plausibly go here? It was trained on a gigantic dataset of audio with text transcripts scraped together by OpenAI from all over the internet — around 700,000 hours, if I remember correctly.&lt;/p&gt;
+&lt;p&gt;And I assume plenty of that stuff came from videos with subtitles — and subtitles are messy as hell. During a silent bit, the subtitle track might happily contain the translator&#39;s name, an editor credit, a studio name, &#34;thanks for watching&#34;, or some other garbage that isn&#39;t present in the audio at all.&lt;/p&gt;
+&lt;p&gt;And that, I suspect, is how Sinetskaya and Yegorova entered the history books. I couldn&#39;t figure out what exactly they worked on, but apparently some subtitle credit mentioning them occurred often enough in the training data for Whisper to eventually decide that silence and Yegorova are, statistically speaking, basically the same thing.&lt;/p&gt;
+&lt;h2&gt;Why doesn&#39;t this happen only during silence?&lt;/h2&gt;
+&lt;p&gt;Yeah, if it merely produced garbage during pauses, this wouldn&#39;t really be a problem. The garbage phrase is known, so you could just filter it out. The nasty part is that a bad transcription poisons the model&#39;s context. Oversimplifying a bit: Whisper hears silence, decides it&#39;s Yegorova, then feeds “Yegorova” back into itself as context for the next chunk and carries on from there.&lt;/p&gt;
+&lt;p&gt;The next chunk might also become Yegorova. And the next one. And the next... By the time the speaker finally starts talking, they&#39;d better enunciate REALLY clearly if they want to convince the model that yes, this is in fact human speech and not Yegorova, who has now accumulated twenty chunks&#39; worth of momentum. As a result, Whisper can get stuck in this state for a surprisingly long time.&lt;/p&gt;
+&lt;p&gt;The problem has been around forever — okay, fine, about four years — and it affects a whole bunch of languages. Russian, incidentally, &lt;a href=&#34;https://github.com/openai/whisper/discussions/928#discussioncomment-5372187&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;stands out&lt;/a&gt;: while Italians, French, and Spaniards get the boring old &#34;Subtitles created by the Amara.org community&#34;, we, shall we say, have our own fandom.&lt;/p&gt;
+&lt;h2&gt;How do you deal with it?&lt;/h2&gt;
+&lt;p&gt;The usual advice is to tune inference: reset context after long pauses, fiddle with &lt;code&gt;no_speech_threshold&lt;/code&gt; and &lt;code&gt;condition_on_previous_text&lt;/code&gt;, strip silence beforehand using VAD, and so on. I never got around to trying VAD, but I did experiment with the other options, and yes — you can get perfectly decent results for a particular troublesome video.&lt;/p&gt;
+&lt;p&gt;The problem is that this doesn&#39;t really work for my use case. I need to transcribe all kinds of stuff: meeting recordings, lectures, phone calls, whatever. A combination of tricks carefully tuned for one video tends to fall apart on another. Out of pure engineering stubbornness, I even tried building a wrapper along the lines of: &#34;run the video through three different inference setups, analyze all three outputs, then pick whichever one has the lowest Yegorova concentration&#34;. It still worked kinda meh.&lt;/p&gt;
+&lt;p&gt;So I eventually went with a different solution: &lt;strong&gt;use a dumber model!&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Seriously. It works. At least on my recordings, Whisper Small falls into repetition loops on silence much less often. My guess is that the weaker model simply has a harder time confidently hallucinating a garbage pattern, so when it hears silence, it just outputs nothing.&lt;/p&gt;
+&lt;p&gt;Oversimplifying again:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Whisper Small: Uh... I can&#39;t hear anything. No idea.&lt;/li&gt;
+&lt;li&gt;Whisper Medium: Uh... I can&#39;t hear anything... &lt;em&gt;(strains all its parameters)&lt;/em&gt; OH! I KNOW! &lt;em&gt;(fanfare starts playing)&lt;/em&gt; THAT&#39;S YEGOROVA!&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;:D Suffering from success. Literally.&lt;/p&gt;
+&lt;p&gt;The transcription quality with Whisper Small is obviously a bit worse — more mangled words, less coherent phrasing — but &lt;s&gt;that&#39;s still better than Sinetskaya eating a third of the recording and Yegorova devouring the rest&lt;/s&gt; overall, the result is much more predictable.&lt;/p&gt;
+&lt;p&gt;Besides, I&#39;m going to throw the transcript into something like ChatGPT afterwards anyway to generate a summary, and for that absolute gigachad, reconstructing the conversation context is barely an inconvenience even if a few chunks of dialogue got mangled or dropped.&lt;/p&gt;</description>
+        </item>
+        
+        <item>
+            <title>A Miku Pet for Codex</title>
+            <link>https://kostyanetsky.ru/notes/en/miku-codex-pet</link>
+            <guid isPermaLink="false">note-miku-codex-pet-en</guid>
+            <pubDate>Tue, 18 Aug 2026 09:17:10 +0000</pubDate>
+            <description>&lt;p&gt;The desktop version of &lt;a href=&#34;https://openai.com/codex&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;Codex&lt;/a&gt; has pets — little pixel characters rendered on top of the UI that show what the agent is currently doing. When it&#39;s working, the pet walks around; when it&#39;s waiting for input, it calls for you; when something goes wrong, it squints, and so on. The general idea is that you kick off some workflow, go do something else, and can still tell at a glance how things are going.&lt;/p&gt;
+&lt;p&gt;Not exactly a killer feature, but it&#39;s fun. I wasn’t particularly into the built-in pets, though, so I started browsing community-made ones and somehow ended up making my own — based on Hatsune Miku&#39;s design from &lt;a href=&#34;https://chaim-videogames.itch.io/mikun-pop&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;Miku&#39;n POP&lt;/a&gt;, an ancient little platformer.&lt;/p&gt;
+&lt;p&gt;Turns out it&#39;s not especially complicated. I took the sprites from &lt;a href=&#34;https://github.com/CharlesWiiFlowers/MikuPet&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;MikuPet&lt;/a&gt;, whose author uses the same Miku&#39;n POP design. The pet format itself is pretty straightforward, and with Codex helping me poke around, there wasn&#39;t much reverse-engineering involved. I actually spent more time &lt;a href=&#34;https://github.com/vkostyanetsky/MikuCodexPet/blob/main/ATTRIBUTION.md&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;figuring out&lt;/a&gt; who owns which bits of artwork, what the reuse terms are, and all that fun licensing stuff.&lt;/p&gt;
+&lt;p&gt;You can &lt;a href=&#34;https://github.com/vkostyanetsky/MikuCodexPet/releases&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;grab the pet&lt;/a&gt; from GitHub. There’s also a screenshot and a &lt;a href=&#34;https://github.com/vkostyanetsky/MikuCodexPet&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;detailed rundown&lt;/a&gt; of what&#39;s under the hood.&lt;/p&gt;
+&lt;p&gt;Free bonus: the &lt;a href=&#34;https://github.com/vkostyanetsky/MikuCodexPet/actions/workflows/release.yml&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;release workflow&lt;/a&gt; for a project like this can, with complete justification, be called &#34;Release pet&#34; :)&lt;/p&gt;</description>
+        </item>
+        
+        <item>
+            <title>Obsidian Property Organizer</title>
+            <link>https://kostyanetsky.ru/notes/en/obsidian-property-organizer</link>
+            <guid isPermaLink="false">note-obsidian-property-organizer-en</guid>
+            <pubDate>Sun, 09 Aug 2026 14:41:26 +0000</pubDate>
+            <description>&lt;p&gt;One thing AI has genuinely made better for developers: tiny side projects actually get finished now.&lt;/p&gt;
+&lt;p&gt;I&#39;m talking about all those little tools, MVPs, and random ideas that used to go straight into the &#34;maybe someday&#34; pile. You want to build them, sure, but spending three evenings on yet another tiny utility is a pretty hard sell.&lt;/p&gt;
+&lt;p&gt;Last week, for example, I vibe-coded an &lt;a href=&#34;https://community.obsidian.md/plugins/property-organizer&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;Obsidian plugin&lt;/a&gt; for keeping note properties tidy. The idea is simple: for each folder, you can define which properties notes are supposed to have and what order they should appear in. The plugin adds missing ones, removes unwanted ones, and puts everything back where it belongs — instead of preserving whatever mess I hastily threw together months ago and never bothered to fix.&lt;/p&gt;
+&lt;p&gt;There&#39;s a &lt;a href=&#34;https://github.com/vkostyanetsky/ObsidianPropertyOrganizer/blob/main/README.md&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;more detailed explanation&lt;/a&gt; in the GitHub repo if you&#39;re curious.&lt;/p&gt;
+&lt;p&gt;It&#39;s a tiny thing, obviously. Mostly just me feeding my inner perfectionist. But I do like things neat, and apparently I&#39;m not alone: seventy people downloaded the plugin in its first three days.&lt;/p&gt;
+&lt;p&gt;Greetings, fellow people who derive unreasonable satisfaction from tidy metadata :)&lt;/p&gt;</description>
+        </item>
+        
+        <item>
+            <title>Auto-Refresh for Timesheet</title>
+            <link>https://kostyanetsky.ru/notes/en/timesheet-auto-refresh</link>
+            <guid isPermaLink="false">note-timesheet-auto-refresh-en</guid>
+            <pubDate>Sun, 26 Jul 2026 12:37:00 +0000</pubDate>
+            <description>&lt;p&gt;I spontaneously returned to my old &lt;a href=&#34;https://github.com/vkostyanetsky/ObsidianTimesheet&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;Obsidian plugin&lt;/a&gt;, which takes the daily note for a given day and generates a list of tasks along with the time spent on each one.&lt;/p&gt;
+&lt;p&gt;The plugin had an original sin of a bug: whenever the note text changed, the plugin block would not refresh on its own. So you would add a task, change the time spent, or fix a description, while the report kept showing the old data. You had to either reopen the note itself or start editing the block and then cancel, just to trigger a manual render. It was annoying — and smelled suspiciously like reinventing the wheel.&lt;/p&gt;
+&lt;p&gt;Now the plugin block automatically re-renders after changes — just the block, not the entire note. There is also a short delay after typing and an additional check: if the report has not actually changed, no render happens at all.&lt;/p&gt;
+&lt;p&gt;I also wanted to update the dependencies while I was at it — it has been a year, after all — but... You know, NPM remains its usual shining example of order and discipline. Every tiny library for adding two numbers inevitably depends on ten others, every package is somehow a second cousin twice removed of the fence next door, and you cannot replace a single one without consequences: &lt;code&gt;npm audit&lt;/code&gt; complains whenever someone sneezes. So, at first glance, I could not figure out how to update the dependencies reliably without breaking the plugin itself.&lt;/p&gt;
+&lt;p&gt;Oh well. That is a problem for tomorrow me.&lt;/p&gt;</description>
+        </item>
+        
+        <item>
+            <title>If Anyone Builds It</title>
+            <link>https://kostyanetsky.ru/notes/en/if-anyone-builds-it</link>
+            <guid isPermaLink="false">note-if-anyone-builds-it-en</guid>
+            <pubDate>Sun, 28 Jun 2026 22:00:00 +0000</pubDate>
+            <description>&lt;p&gt;Corpus has published the Russian edition of &lt;a href=&#34;https://www.corpus.ru/products/ehliezer-yudkovskij-esli-kto-to-ego-sozdast-vse-pogibnut.htm&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;If Anyone Builds It, Everyone Dies&lt;/a&gt; by Eliezer Yudkowsky and Nate Soares. Both are well-known researchers in AI safety, AI alignment, and the risks of superintelligence.&lt;/p&gt;
+&lt;p&gt;In the book, the authors explain clearly and step by step why the title isn&#39;t hysteria, exaggeration, or clickbait. The point is simple and unpleasant: if anyone on the planet actually builds AGI or ASI using technology anywhere close to what we have now, humanity is screwed.&lt;/p&gt;
+&lt;p&gt;I hadn&#39;t read Soares before, but Yudkowsky has always had this rare combination of deep expertise and the ability to talk about it like a normal human being, without disappearing into galaxy-brain jargon every thirty seconds. So you don&#39;t need a specialist background: a lot of work has clearly gone into making the text understandable for people who don&#39;t happen to have a PhD in applied math.&lt;/p&gt;
+&lt;p&gt;Anyway, the book is great. I honestly can&#39;t remember the last time I tore through something like this in one sitting. It&#39;s available on Ozon, at Chitai-Gorod, and even in certain suspiciously nautical corners of the internet — which I condemn, obviously, but if your black-flag frigate is already parked outside your building, what can I do? :)&lt;/p&gt;</description>
+        </item>
+        
+        <item>
+            <title>The Year In The Date Literal Exceeds 3999</title>
+            <link>https://kostyanetsky.ru/notes/en/date-literal-exceeds-3999-once-again</link>
+            <guid isPermaLink="false">note-date-literal-exceeds-3999-once-again-en</guid>
+            <pubDate>Sat, 28 Mar 2026 19:42:53 +0000</pubDate>
+            <description>&lt;p&gt;I already wrote about the error mentioned in this post’s title &lt;a href=&#34;https://kostyanetsky.ru/notes/en/date-literal-exceeds-3999&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;earlier&lt;/a&gt;, but here&#39;s the refresher: the platform chokes on dates later than the year 3999 (things start blowing up at 3999-12-01, I guess). In theory, dates like that should never make it into the database in the first place. In practice... Well, thanks to bugs in application code — and in the platform itself — they sometimes do.&lt;/p&gt;
+&lt;p&gt;The usual symptoms are pretty random and annoying: some reports stop working, some documents refuse to post, totals recalculation crashes, and so on. Basically, any code that touches records with those broken dates is now having a bad day.&lt;/p&gt;
+&lt;p&gt;The fix I outlined in the post linked above does work, but it&#39;s relatively slow: you need to configure the tech log, collect the output, and then parse it. The problem is that the platform crashes the moment it touches the first bad date, and there may be lots of them scattered across different tables. So you often end up doing this in multiple passes: run a check, hit an error, fix it, run again, hit the next one, repeat.&lt;/p&gt;
+&lt;p&gt;&lt;img alt=&#34;Thank You, Mario!&#34; src=&#34;https://kostyanetsky.ru/notes/en/date-literal-exceeds-3999-once-again/thanks.jpg&#34;/&gt;&lt;/p&gt;
+&lt;p&gt;A few years ago, because I wanted a faster way to deal with this, I wrote a &lt;a href=&#34;https://gist.github.com/vkostyanetsky/a58ff201d2a87a35e70c4c8f4112ad4c&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;PostgreSQL query&lt;/a&gt; for it. The idea is simple:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Find all date fields in the database.&lt;/li&gt;
+&lt;li&gt;Build one giant query against those fields to look for dates beyond 1C&#39;s limit.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;So yes, this query generates another query. Very normal behavior. Run the generated query, and you get the full picture: a list of tables containing invalid dates. After that, it&#39;s just engineering work — inspect the tables and decide what to do. In our case, bad dates sometimes show up in totals and turnovers, so we can just delete those rows and recalculate totals using the standard tools.&lt;/p&gt;
+&lt;p&gt;Why do this at the DBMS level? Because 1C itself can&#39;t really help here — as a reminder, the platform crashes as soon as it touches the bad records. That includes reads, not just writes. Also, in this case, going directly against the database is simply faster and more convenient.&lt;/p&gt;
+&lt;p&gt;The other day I rewrote the same &lt;a href=&#34;https://gist.github.com/vkostyanetsky/5990a16caacc4a9057b577c6a5694512&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;query for MS SQL&lt;/a&gt;. It turned out longer — because, well, MS SQL likes to make you earn it — but the idea is exactly the same.&lt;/p&gt;
+&lt;p&gt;If you want to use it, keep this in mind:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;The &lt;code&gt;_Fld626&lt;/code&gt; field in the query text is the Fresh separator. In your database it may have a different name, or it may not exist at all.&lt;/li&gt;
+&lt;li&gt;The query is written for a database that uses a 2000-year offset. If your database does not use that offset, you&#39;ll need to adjust the condition accordingly — see &lt;code&gt;DATEADD()&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;I added the XML output trick (&lt;code&gt;FOR XML&lt;/code&gt;) to stop SSMS from truncating the generated mega-query. That seemed faster than messing around with type casts. The side effect is that before running the generated query, you need to replace &lt;code&gt;&amp;amp;gt;&lt;/code&gt; with &lt;code&gt;&amp;gt;&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;</description>
+        </item>
+        
+        <item>
+            <title>With Side Effect</title>
+            <link>https://kostyanetsky.ru/notes/en/with-side-effect</link>
+            <guid isPermaLink="false">note-with-side-effect-en</guid>
+            <pubDate>Sun, 15 Mar 2026 12:24:12 +0000</pubDate>
+            <description>&lt;p&gt;In the latest release of &lt;a href=&#34;https://firstbit.ae&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;our ERP&lt;/a&gt;, we optimized several heavy dynamic lists — orders, invoices, proforma invoices, and so on. Over time they had accumulated a pretty solid pile of technical debt, mostly in the form of mountains of helper tables bolted onto the main queries: contact info, technical attributes, balances, turnovers, you name it.&lt;/p&gt;
+&lt;p&gt;At some point even in fairly small deployments the DB optimizer started producing complete nonsense instead of query plans, and the resource cost of letting that happen was getting less and less funny.&lt;/p&gt;
+&lt;p&gt;So, we patched things up using several different approaches. One of them was loading extra row data inside the &lt;code&gt;OnGetDataAtServer()&lt;/code&gt; handler (I actually &lt;a href=&#34;https://kostyanetsky.ru/notes/en/desire-paths/&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;mentioned&lt;/a&gt; this mechanism not that long ago). We built a nice little framework around it, rolled it out, tested it, and... Well, now we&#39;re all sitting here with those deeply unimpressed engineer faces.&lt;/p&gt;
+&lt;p&gt;To be fair, performance really did get a lot better. Inside a compact handler, you can tune queries against heavy virtual tables almost perfectly. The problem is somewhere else: field values populated by this handler are not passed into the standard dynamic list mechanisms. Which means search, sorting, and grouping simply do not work for those fields.&lt;/p&gt;
+&lt;p&gt;So you type a value that is clearly visible in the column — and the row is not found. Or not all matching rows are found. Or rows show up that visibly should not match at all. From the user&#39;s point of view, this looks absolutely terrible. A bug is a bug. Those fields don&#39;t look any different in the UI, so how exactly are you supposed to explain that this is &#34;just how the platform works™&#34;?&lt;/p&gt;
+&lt;p&gt;And if you explicitly exclude such a field from the mechanisms that can&#39;t handle it, that&#39;s somehow even worse. For example, try to sort by it — and boom, giant error message. Explaining why sorting blows up on this &#34;Amount&#34; column while the one right next to it works just fine is... Not exactly a beginner-friendly support conversation.&lt;/p&gt;
+&lt;p&gt;Honestly, how do you come up with such a great handler concept and then completely fumble the platform-level implementation?&lt;/p&gt;
+&lt;p&gt;This randomly reminded me of Reddit. Some communities love threads like &#34;invent a superpower, but with a side effect&#34;. Like, one person comments: &#34;I can run at the speed of the wind!&#34; and someone replies: &#34;yeah, but you can&#39;t stop&#34;. That kind of thing. Sometimes it gets pretty funny.&lt;/p&gt;
+&lt;p&gt;&lt;img alt=&#34;Superpower&#34; src=&#34;https://kostyanetsky.ru/notes/en/with-side-effect/reddit.png&#34;/&gt;&lt;/p&gt;
+&lt;p&gt;That&#39;s basically the kind of conversation we&#39;re having with the platform developers. You can massively speed up dynamic lists, but the UI will make your users furious. You can automatically send binary data to an S3 bucket, but lose it all with one careless click. You can teleport anywhere, but it takes exactly as long as walking. You can shapeshift, but only into an elderly pug. You have thick, silky, luxurious hair, but on your ass.&lt;/p&gt;</description>
+        </item>
+        
+        <item>
+            <title>Ikigai</title>
+            <link>https://kostyanetsky.ru/notes/en/ikigai</link>
+            <guid isPermaLink="false">note-ikigai-en</guid>
+            <pubDate>Mon, 09 Mar 2026 22:01:43 +0000</pubDate>
+            <description>&lt;p&gt;In Japanese, there&#39;s a wonderful word: ikigai. It&#39;s kind of like your reason for living, but not in some huge existential sense — more in a grounded, everyday way. A source of inner energy, a source of joy. Basically, the thing that makes you want to get out of bed in the morning.&lt;/p&gt;
+&lt;p&gt;A person can have several of those anchors, and they&#39;re different for everyone. Coffee, a cat, a craft you love, taking care of the people close to you, a garden, walks, video games...&lt;/p&gt;
+&lt;p&gt;Anyway, that&#39;s what got me thinking. I stumbled across a channel called &#34;&lt;a href=&#34;https://t.me/aleshkino_svoe&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;Alyoshkino Svoe&lt;/a&gt;&#34;. From what I understand, the guy behind it is a lawyer from St. Petersburg who breeds fancy chickens and regularly posts videos about specific breeds, incubation details, feeding, and so on.&lt;/p&gt;
+&lt;p&gt;I&#39;m not into birds at all, but I caught myself just sitting there for twenty minutes, completely mesmerized, listening without looking away. It almost works like therapy, honestly. And it struck me that this is actually a pretty solid kind of ikigai: something you&#39;ll love the way this guy loves his chickens.&lt;/p&gt;</description>
+        </item>
+        
+        <item>
+            <title>Autosummary</title>
+            <link>https://kostyanetsky.ru/notes/en/autosummary</link>
+            <guid isPermaLink="false">note-autosummary-en</guid>
+            <pubDate>Sun, 08 Feb 2026 09:53:48 +0000</pubDate>
+            <description>&lt;p&gt;I started recording all my meetings back in 2020 — at least, that’s what my own &lt;a href=&#34;https://kostyanetsky.ru/notes/en/video-recording/&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;notes&lt;/a&gt; say. Video is always more accurate than memory, and clicking &#34;Start Recording&#34; in &lt;a href=&#34;https://obsproject.com&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;OBS&lt;/a&gt; is the cheapest way to not lose some random-but-important detail.&lt;/p&gt;
+&lt;p&gt;The downsides are obvious, though: you can&#39;t quickly grasp the gist of a meeting from a video, searching through it is basically impossible, it eats disk space like it&#39;s bulking season, and it&#39;s painfully easy to accidentally capture something private. To partially compensate, I used to jot down key points in bullet form during the meeting, and later either throw them into a task tracker or write a mini-summary for myself: who I met with, what we discussed, what decisions we landed on. If I forgot something or missed details, I&#39;d double-check the video.&lt;/p&gt;
+&lt;p&gt;But this method isn&#39;t perfect either. Even a rough outline steals focus from the actual meeting. And some &#34;oh right, that detail matters&#34; moments only reveal themselves when it&#39;s already too late.&lt;/p&gt;
+&lt;p&gt;&lt;img alt=&#34;Forgot&#34; src=&#34;https://kostyanetsky.ru/notes/en/autosummary/forgot.jpeg&#34;/&gt;&lt;/p&gt;
+&lt;p&gt;So I ended up with a better approach: extract the meeting audio from the video, turn it into text (with a neural net), then turn that transcript into a detailed meeting summary (with another neural net). Yes, it&#39;s neural nets all the way down.&lt;/p&gt;
+&lt;p&gt;The easiest way to rip the audio is with &lt;a href=&#34;https://www.ffmpeg.org&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;ffmpeg&lt;/a&gt; (a command-line utility for working with audio/video). Here&#39;s an example (mono, 16 kHz sampling rate + loudness normalization):&lt;/p&gt;
+&lt;pre&gt;
+ffmpeg.exe -y -i &#34;D:\video.mkv&#34; -vn -ac 1 -ar 16000 -af loudnorm -c:a pcm_s16le &#34;D:\audio.wav&#34;
+&lt;/pre&gt;
+&lt;p&gt;As for speech-to-text: I experimented with &lt;a href=&#34;https://alphacephei.com/vosk/&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;Vosk&lt;/a&gt; + &lt;a href=&#34;https://github.com/benob/recasepunc&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;recasepunc&lt;/a&gt;, but... Yeah, no. Let&#39;s just say I&#39;d rather not relive that experience. Meanwhile &lt;s&gt;Boromir&lt;/s&gt; &lt;a href=&#34;https://openai.com/index/whisper&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;Whisper&lt;/a&gt; (OpenAI&#39;s speech recognition model) installs in the background in about 10 minutes:&lt;/p&gt;
+&lt;pre&gt;
+py -3.10 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install setuptools wheel
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+pip install openai-whisper
+&lt;/pre&gt;
+&lt;p&gt;Example run:&lt;/p&gt;
+&lt;pre&gt;
+whisper &#34;D:\audio.wav&#34; --model small --language Russian --output_format txt
+&lt;/pre&gt;
+&lt;p&gt;The result is a plain text transcript you can shove into any chatbot and get a fairly coherent summary. Sure, you still need to proofread it — fix mistakes and hallucinations, rephrase a couple things — but it&#39;s still way better than trying to write notes live.&lt;/p&gt;
+&lt;p&gt;And that’s basically the whole method. The only thing left is writing a simple script so you don’t have to run two commands manually every time. If you’re on Windows and you can&#39;t be bothered to vibe-code, you can grab &lt;a href=&#34;https://gist.github.com/vkostyanetsky/4f4760097f1b417cc85d71d11662a642&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;my script&lt;/a&gt; and tweak it.&lt;/p&gt;
+&lt;p&gt;The script finds the first .mkv in its folder, runs it through ffmpeg + Whisper, and saves the result back into the same folder. If you use it: note that it runs via &lt;a href=&#34;https://developer.nvidia.com/cuda&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;CUDA&lt;/a&gt; (CPU works too, just much slower), and it stores downloaded Whisper models not in the default cache, but inside the current Python virtual environment folder.&lt;/p&gt;
+&lt;p&gt;(if you really want, you can wire up an API call or point it at some local model via &lt;a href=&#34;https://lmstudio.ai&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;LM Studio&lt;/a&gt; — but for my personal setup I decided: nope, that&#39;s already too much engineering for a lazy win)&lt;/p&gt;</description>
+        </item>
+        
+    </channel>
+</rss>

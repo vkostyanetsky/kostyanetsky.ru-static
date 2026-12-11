@@ -12,6 +12,16 @@
 
     <meta name="description" content="" />
     
+    
+    <link rel="canonical" href="https://kostyanetsky.ru/notes/tags/done/page-2">
+    
+    <link rel="alternate" hreflang="ru" href="https://kostyanetsky.ru/notes/tags/done/page-2">
+    
+    <link rel="alternate" hreflang="en" href="https://kostyanetsky.ru/notes/en/tags/done/page-2">
+    
+    
+    
+
     <!-- RSS -->
 
     <link rel="alternate" type="application/rss+xml" title="Сайт Влада" href="https://kostyanetsky.ru/rss.xml" />
@@ -29,7 +39,7 @@
     <meta property="og:description" content=""/>
     <meta property="og:image" content="https://kostyanetsky.ru/assets/images/og.jpg">
     <meta property="og:type" content="article"/>
-    <meta property="og:url" content= "https://kostyanetsky.ru/notes/tags/done/page-2" />    
+    <meta property="og:url" content="https://kostyanetsky.ru/notes/tags/done/page-2" />
 
     <!-- CSS -->
      
@@ -90,9 +100,9 @@
                     
 
                     
-                    
+
                     <a
-                        href="https://kostyanetsky.me/notes/tags/done/page-2"
+                        href="https://kostyanetsky.ru/notes/en/tags/done/page-2"
                         class="inline-block text-[1rem] leading-tight text-blue-600 border-b border-current no-underline transition-opacity hover:opacity-70"
                         title="EN"
                     >
@@ -155,9 +165,9 @@
         </div>
 
         <p class="text-sm text-slate-600">
-          Показано: <span id="count" class="font-semibold text-slate-900">0</span>
+          Показано: <span id="count" class="font-semibold text-slate-900">20</span>
           <span class="text-slate-400">·</span>
-          <span id="pageInfo">Страница</span>
+          <span id="pageInfo">Страница 2 из 3</span>
         </p>
       </section>
 
@@ -697,7 +707,7 @@
 
           <div class="mt-5">
             <div class="prose-like">
-              <p>Доработал логику <a href="https://kostyanetsky.ru/notes/service-launcher" rel="noopener noreferrer" target="_blank">запускатора служб</a>. Теперь, если вызвать скрипт без параметров (т.е. не указав ни -start, ни -stop) — он сам решит, запускать службы или останавливать их.</p>
+              <p>Доработал логику <a href="https://kostyanetsky.ru/notes/service-launcher/" rel="noopener noreferrer" target="_blank">запускатора служб</a>. Теперь, если вызвать скрипт без параметров (т.е. не указав ни -start, ни -stop) — он сам решит, запускать службы или останавливать их.</p>
 <p>Для этого скрипт определит статус первой службы в списке. Если она работает — все службы из списка будут остановлены, если выключена — скрипт попытается их запустить.</p>
 <p>Зачем это нужно? Ну, если вы вызываете скрипт прямо с программируемой клавиатуры, как я — теперь вам нужна только одна кнопка. Раньше было нужно две: одна для запуска служб, вторая для остановки.</p>
             </div>
@@ -814,7 +824,7 @@
 
           <div class="mt-5">
             <div class="prose-like">
-              <p>Какое-то время назад я <a href="https://kostyanetsky.ru/notes/manage-services-with-powershell" rel="noopener noreferrer" target="_blank">писал</a> про командлеты PowerShell, с помощью которых можно запускать и останавливать службы. В итоге я собрал из этих набросков нормальный скрипт: он читает список к запуску или остановке служб из отдельного файла, а ещё проверяет и (если нужно) запрашивает права администратора.</p>
+              <p>Какое-то время назад я <a href="https://kostyanetsky.ru/notes/manage-services-with-powershell/" rel="noopener noreferrer" target="_blank">писал</a> про командлеты PowerShell, с помощью которых можно запускать и останавливать службы. В итоге я собрал из этих набросков нормальный скрипт: он читает список к запуску или остановке служб из отдельного файла, а ещё проверяет и (если нужно) запрашивает права администратора.</p>
 <p>Результат можно <a href="https://github.com/vkostyanetsky/ServiceLauncher" rel="noopener noreferrer" target="_blank">посмотреть</a> на GitHub'е. No big deal — хотел поупражняться в языке и упростить ежедневную рутину: в моей системе наберется десятка полтора прожорливых сервисов, которые нужны для работы, но бесполезны в другое время. Вручную останавливать, а потом запускать этот зоопарк неудобно, а вот одной командой — совсем другое дело!</p>
             </div>
           </div>
@@ -1354,11 +1364,11 @@
 
           <div class="mt-5">
             <div class="prose-like">
-              <p>Я веду этот сайт на русском языке, но есть и <a href="https://kostyanetsky.me" rel="noopener noreferrer" target="_blank">зеркало</a> на английском — туда я постепенно перевожу то, что написал здесь. Поддерживать два набора скриптов я не хочу, поэтому оба домена ссылаются на один и тот же сервер, который определяет, с какого домена пришел запрос — и выводит ответ на соответствующем языке.</p>
+              <p>Я веду этот сайт на русском языке, но есть и <a href="https://kostyanetsky.ru/en/" rel="noopener noreferrer" target="_blank">зеркало</a> на английском — туда я постепенно перевожу то, что написал здесь. Поддерживать два набора скриптов я не хочу, поэтому оба домена ссылаются на один и тот же сервер, который определяет, с какого домена пришел запрос — и выводит ответ на соответствующем языке.</p>
 <p>Звучит просто, но на самом деле эта задача рождает довольно много дополнительных проблем, и одна из них — вывод интерфейса. Сначала я <s>по привычке</s> завел на клиенте два массива с фразами на разных языках, но быстро выкинул этот велосипед и прикрутил <a href="https://www.npmjs.com/package/vue-i18n" rel="noopener noreferrer" target="_blank">Vue I18n</a>.</p>
 <p>На нижнем уровне это, правда, всё те же <a href="https://kazupon.github.io/vue-i18n/guide/formatting.html#named-formatting" rel="noopener noreferrer" target="_blank">два массива</a> с фразами (их нужно задать при инициализации), однако выгода здесь в другом. Этот плагин сам по себе закрывает еще две проблемы с генерацией интерфейса:</p>
 <ol>
-<li><a href="https://kazupon.github.io/vue-i18n/guide/pluralization.html" rel="noopener noreferrer" target="_blank">Склонение существительных</a>. Нужно, чтобы правильно выводить слово «страница» в <a href="https://kostyanetsky.ru/notes/tags" rel="noopener noreferrer" target="_blank">статистике по тегам</a> — одна заметка, две заметки, пять заметок и так далее.</li>
+<li><a href="https://kazupon.github.io/vue-i18n/guide/pluralization.html" rel="noopener noreferrer" target="_blank">Склонение существительных</a>. Нужно, чтобы правильно выводить слово «страница» в <a href="https://kostyanetsky.ru/notes/" rel="noopener noreferrer" target="_blank">статистике по тегам</a> — одна заметка, две заметки, пять заметок и так далее.</li>
 <li><a href="https://kazupon.github.io/vue-i18n/guide/datetime.html" rel="noopener noreferrer" target="_blank">Вывод дат</a>. Например, дата под этой заметкой.</li>
 </ol>
 <p>Обе задачи, конечно, можно было закрыть на стороне сервера, силами PHP, но я счел это некрасивым решением. Сервер должен возвращать данные, клиент — строить интерфейс. Нечего их смешивать.</p>
@@ -1596,6 +1606,7 @@
   // ------------------------------------------------------------
 
   const metaEl = document.getElementById("pageMeta");
+  const labels = {"of": "\u0438\u0437", "page": "\u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430", "search": "\u041f\u043e\u0438\u0441\u043a", "tag": "\u0422\u0435\u0433"};
   const notesJsonUrl = "https://kostyanetsky.ru/notes.json";
 
   // A tag of a pre-generated list (notes/tags/<tag>), empty for a common one.
@@ -1628,7 +1639,7 @@
   // Tag filter state (chip)
   let activeTag = pageTag || "all";
 
-  const TAG_SESSION_KEY = "notesActiveTag";
+  const TAG_SESSION_KEY = "notesActiveTag_ru";
 
   // A pre-generated list is filtered by its own tag, so a saved one has to be
   // ignored: an URL wins over a state of a previously visited page.
@@ -1688,7 +1699,7 @@
     paginationEl.classList.remove("hidden");
 
     countEl.textContent = String(totalNotes);
-    pageInfoEl.textContent = `Страница ${page} из ${totalPages}`;
+    pageInfoEl.textContent = `${labels.page} ${page} ${labels.of} ${totalPages}`;
   }
 
   function showSearchMode() {
@@ -1745,9 +1756,9 @@
     const hasQ = (q || "").trim().length > 0;
     const hasTag = tag && tag !== "all";
 
-    if (hasQ && hasTag) return `Поиск + #${normalizeTag(tag)}`;
-    if (hasTag) return `Тег: #${normalizeTag(tag)}`;
-    return "Поиск";
+    if (hasQ && hasTag) return `${labels.search} + #${normalizeTag(tag)}`;
+    if (hasTag) return `${labels.tag}: #${normalizeTag(tag)}`;
+    return labels.search;
   }
 
   async function runSearch() {
@@ -1870,5 +1881,6 @@
       </div>
     </footer>
 
+    
   </body>
 </html>
