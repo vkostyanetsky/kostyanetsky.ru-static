@@ -366,6 +366,70 @@
 
                         
             <header class="space-y-2">
+            <a href="https://kostyanetsky.ru/notes/en/crossed"
+                class="inline text-2xl font-semibold tracking-tight hover:underline">
+                Romania&#39;s Feature
+            </a>
+            </header>
+            
+
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-600">
+              <span>30 August 2023</span>
+              
+                <span class="text-slate-300">·</span>
+                
+                <div class="flex flex-wrap gap-2">
+                    
+                    <button type="button" data-chip="meanwhile" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">Meanwhile</button>
+                    
+                </div>
+                
+                <div class="flex flex-wrap gap-2">
+                    
+                    <button type="button" data-chip="work" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">Work</button>
+                    
+                </div>
+                
+              
+            </div>
+
+          </header>
+
+          <div class="mt-5">
+            <div class="prose-like">
+              <p>Making a password recover function via SMS for our customer portal. Got to the Twilio <a href="https://support.twilio.com/hc/en-us/articles/223133767-International-support-for-Alphanumeric-Sender-ID" rel="noopener noreferrer" target="_blank">documentation</a> related to <a href="https://www.twilio.com/docs/glossary/what-alphanumeric-sender-id" rel="noopener noreferrer" target="_blank">alphanumeric sender ID</a> support in different countries; this feature allows you to send messages so that the recipient sees not the sender's number but something meaningful (a company name, for example).</p>
+<p>The feature is regulated differently everywhere: in some countries it just works, but in others registration is possible or even required.</p>
+<p>Well, let's take a look:</p>
+<p><img alt="Screenshot" src="https://kostyanetsky.ru/notes/en/crossed/twilio.png"/></p>
+<p>🤔</p>
+<ul>
+<li>Portugal: yes</li>
+<li>Puerto Rico: no</li>
+<li>Qatar: yes (with registration)</li>
+<li>Reunion: yes</li>
+<li>Romania: yes (with registration) (but be afraid of Dracula)</li>
+</ul>
+<p>I don’t know how else I can explain this cemetery.</p>
+<p>UPD: Found the answer. Grave crosses mean you have to pay $700 to register.</p>
+<p>To be frank, I like the explanation about Dracula much more.</p>
+            </div>
+          </div>
+          
+        </article>
+
+
+        
+            
+
+
+
+
+        <article class="rounded-2xl bg-white">
+
+          <header class="space-y-2">
+
+                        
+            <header class="space-y-2">
             <a href="https://kostyanetsky.ru/notes/en/in-a-pedantic-way"
                 class="inline text-2xl font-semibold tracking-tight hover:underline">
                 In a Pedantic Way
@@ -1464,76 +1528,6 @@ Then I gonna swing
               <iframe allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="" frameborder="0" height="315" src="https://www.youtube.com/embed/WvdfWMoI1oI" width="560"></iframe>
 <p>The architect of our main product (who also happens to be my team lead) talks about how we implemented 1C in Dubai. He doesn’t get bogged down in technical details, so you only need a rough idea of the subject to follow along.</p>
 <p>The video was recorded at a developer conference in Krasnodar last June, so a few things have changed since then. For example, we now have working prototypes of the application in Arabic, and our automated testing has grown so much that Miss <a href="https://github.com/Pr-Mex/vanessa-automation-single" rel="noopener noreferrer" target="_blank">Vanessa</a> pretty much deserves her own spot on the team :-)</p>
-            </div>
-          </div>
-          
-        </article>
-
-
-        
-            
-
-
-
-
-        <article class="rounded-2xl bg-white">
-
-          <header class="space-y-2">
-
-                        
-            <header class="space-y-2">
-            <a href="https://kostyanetsky.ru/notes/en/fifty-times-faster"
-                class="inline text-2xl font-semibold tracking-tight hover:underline">
-                Fifty Times Faster
-            </a>
-            </header>
-            
-
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-600">
-              <span>5 December 2019</span>
-              
-                <span class="text-slate-300">·</span>
-                
-                <div class="flex flex-wrap gap-2">
-                    
-                    <button type="button" data-chip="1c" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">1С</button>
-                    
-                </div>
-                
-                <div class="flex flex-wrap gap-2">
-                    
-                    <button type="button" data-chip="done" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">Done</button>
-                    
-                </div>
-                
-                <div class="flex flex-wrap gap-2">
-                    
-                    <button type="button" data-chip="optimization" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">Optimization</button>
-                    
-                </div>
-                
-                <div class="flex flex-wrap gap-2">
-                    
-                    <button type="button" data-chip="work" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">Work</button>
-                    
-                </div>
-                
-              
-            </div>
-
-          </header>
-
-          <div class="mt-5">
-            <div class="prose-like">
-              <p>Here’s the brief: a client’s month-end closing document takes just under an hour to post. The database isn’t especially big, but an hour is still way too long. Sure, you don’t close the month very often, and you could do it at night. Still.</p>
-<p>I dig into the code, profile it, and see that the platform spends almost all that time in a single procedure, executing a query batch. I look at the <a href="https://gist.github.com/vkostyanetsky/cf34c6cb088515e2bab6485b2f35eab8" rel="noopener noreferrer" target="_blank">first query</a> and think: classic, accessing data through a dot on a composite type. The DBMS must be attaching a wagonload of joins to huge document tables, and the optimizer can’t come up with a decent plan in time.</p>
-<p>I test the theory. But SalesDocument includes only eight document types. That should be manageable: the usual rule of thumb is that the optimizer can find a decent plan with up to eight joins.</p>
-<p>I check the document tables: they aren’t particularly big. I run the query separately from the batch. It isn’t instantaneous, reading around 350,000 records and selecting about 200,000, but it certainly doesn’t take an hour.</p>
-<p>All right, the batch’s first query is heavy, but it’s not the problem. I look at the <a href="https://gist.github.com/vkostyanetsky/f4423dcfb28d4a27039c7310c13c3a73" rel="noopener noreferrer" target="_blank">second</a> and realize that we’ve just read the entire Inventory register and selected most of its records, and now we’re reading it again and joining both result sets on a pile of conditions. The register’s record table has no suitable index: only the standard recorder index, which naturally doesn’t help.</p>
-<p>I check: this is exactly where the platform spends most of its time waiting for the DBMS.</p>
-<p>I couldn’t find a way around reading the whole register table twice. Every alternative I tried meant changing how the data was stored, and that wasn’t an option. So I went with a compromise: in the second query, I replaced the join to the actual register record table with a join to a temporary table created in advance and indexed on the join fields.</p>
-<p>This was a case where 1C’s general recommendation worked perfectly: posting time fell from 50 minutes to three, and after further code optimization, to one minute. Fifty times faster than where I started.</p>
-<p>A minute for month-end closing is usually fine, so I called it a day.</p>
             </div>
           </div>
           

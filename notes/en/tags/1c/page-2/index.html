@@ -366,6 +366,59 @@
 
                         
             <header class="space-y-2">
+            <a href="https://kostyanetsky.ru/notes/en/how-to-be-a-hero"
+                class="inline text-2xl font-semibold tracking-tight hover:underline">
+                Everyday Heroism
+            </a>
+            </header>
+            
+
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-600">
+              <span>24 September 2023</span>
+              
+                <span class="text-slate-300">·</span>
+                
+                <div class="flex flex-wrap gap-2">
+                    
+                    <button type="button" data-chip="1c" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">1С</button>
+                    
+                </div>
+                
+                <div class="flex flex-wrap gap-2">
+                    
+                    <button type="button" data-chip="work" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">Work</button>
+                    
+                </div>
+                
+              
+            </div>
+
+          </header>
+
+          <div class="mt-5">
+            <div class="prose-like">
+              <p>Some time ago, I was setting up <a href="https://swagger.io" rel="noopener noreferrer" target="_blank">Swagger</a> for the internal API. While I was fiddling around, it became clear that some functionality did not need to be included in the documentation. I was looking for a way to do this without crutches and came across a funny <a href="https://github.com/tiangolo/full-stack-fastapi-couchbase/issues/10" rel="noopener noreferrer" target="_blank">question</a> on GitHub.</p>
+<p>What's funny, you ask? Well, I involuntarily remembered <a href="https://forum.mista.ru" rel="noopener noreferrer" target="_blank">Mista</a>. Among 1C developers, this is synonymous with the word “toxicity”: if you ask anything there, you get a bucket of slop by the collar instead of an answer. Here, of course, everything is not so neglected, but holy crap! These persistent guys who referring to the 14-page manual made me laugh a lot.</p>
+<p>One thing is good: by the end of the thread, there appeared a brave rebel who just answered the question. They, like, named the required parameter for a FastAPI method's decorator, which is not supposed to be shown in the documentation. No links — could you imagine?</p>
+<p>Not all heroes wear capes, I would say.</p>
+            </div>
+          </div>
+          
+        </article>
+
+
+        
+            
+
+
+
+
+        <article class="rounded-2xl bg-white">
+
+          <header class="space-y-2">
+
+                        
+            <header class="space-y-2">
             <a href="https://kostyanetsky.ru/notes/en/this-is-the-way"
                 class="inline text-2xl font-semibold tracking-tight hover:underline">
                 This Is the Way
@@ -1435,70 +1488,6 @@ EndProcedure
 <p><a href="https://twitter.com/EffinBirds/status/1408560771877965825" rel="noopener noreferrer" target="_blank"><img alt="Tweet" src="https://kostyanetsky.ru/notes/en/why-not-bash/snap-tweet-EffinBirds-1408560771877965825.png"/></a></p>
 <p>That’s why not Bash.</p>
 <p>UPDATE: A good <a href="https://grishaev.me/no-bash/" rel="noopener noreferrer" target="_blank">post</a> by Ivan Grishaev on the same subject.</p>
-            </div>
-          </div>
-          
-        </article>
-
-
-        
-            
-
-
-
-
-        <article class="rounded-2xl bg-white">
-
-          <header class="space-y-2">
-
-                        
-            <header class="space-y-2">
-            <a href="https://kostyanetsky.ru/notes/en/why-bash"
-                class="inline text-2xl font-semibold tracking-tight hover:underline">
-                Why Bash?
-            </a>
-            </header>
-            
-
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-600">
-              <span>23 June 2021</span>
-              
-                <span class="text-slate-300">·</span>
-                
-                <div class="flex flex-wrap gap-2">
-                    
-                    <button type="button" data-chip="1c" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">1С</button>
-                    
-                </div>
-                
-                <div class="flex flex-wrap gap-2">
-                    
-                    <button type="button" data-chip="bash" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">Bash</button>
-                    
-                </div>
-                
-                <div class="flex flex-wrap gap-2">
-                    
-                    <button type="button" data-chip="python" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">Python</button>
-                    
-                </div>
-                
-              
-            </div>
-
-          </header>
-
-          <div class="mt-5">
-            <div class="prose-like">
-              <p>I occasionally see colleagues asking: is 1C still messing around with Bash? Why not Python? Or PowerShell, at least? Weirdos!</p>
-<p>Yes, Bash isn’t native to Windows, which is native territory for 1C, and getting it onto Windows is a job in itself. Yes, as a task grows more complicated, script readability drops exponentially. Yes, Bash simply can’t handle some tasks.</p>
-<p>But its main advantage is that, for many 1C technological log analysis tasks, it is the simplest and fastest solution. Like an old screwdriver your grandfather used: always at hand, scratched, nicked, and a little awkward, but still working perfectly.</p>
-<p>An example? Suppose we need to extract exceptions from the log. Let’s keep it simple and say we only need the first line of each event. We get <a href="https://gist.github.com/vkostyanetsky/f95b30e2f09edd64d9e7a39575bb289a" rel="noopener noreferrer" target="_blank">something like this</a> in Python.</p>
-<p>You’ll say it can easily be cut in half, or even to a third. After all, it’s just a one-off job. Why fuss about readability and predictability?</p>
-<p>Agreed! But let’s first solve the same task in Bash:</p>
-<pre><code>grep -r --include "*.log" ',EXCP,' &gt; result.txt
-</code></pre>
-<p>That’s why Bash.</p>
             </div>
           </div>
           

@@ -433,6 +433,30 @@
     </url>
     
     <url>
+        <loc>https://kostyanetsky.ru/notes/blessing-in-disguise</loc>
+        
+        <xhtml:link rel="alternate" hreflang="ru" href="https://kostyanetsky.ru/notes/blessing-in-disguise"/>
+        
+        <xhtml:link rel="alternate" hreflang="en" href="https://kostyanetsky.ru/notes/en/blessing-in-disguise"/>
+        
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>1.0</priority>
+    </url>
+    
+    <url>
+        <loc>https://kostyanetsky.ru/notes/en/blessing-in-disguise</loc>
+        
+        <xhtml:link rel="alternate" hreflang="ru" href="https://kostyanetsky.ru/notes/blessing-in-disguise"/>
+        
+        <xhtml:link rel="alternate" hreflang="en" href="https://kostyanetsky.ru/notes/en/blessing-in-disguise"/>
+        
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>1.0</priority>
+    </url>
+    
+    <url>
         <loc>https://kostyanetsky.ru/notes/blogging-benefits</loc>
         
         <xhtml:link rel="alternate" hreflang="ru" href="https://kostyanetsky.ru/notes/blogging-benefits"/>

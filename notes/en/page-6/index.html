@@ -366,6 +366,58 @@
 
                         
             <header class="space-y-2">
+            <a href="https://kostyanetsky.ru/notes/en/skuuuid"
+                class="inline text-2xl font-semibold tracking-tight hover:underline">
+                The SKUUUID in My Own Eye
+            </a>
+            </header>
+            
+
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-600">
+              <span>22 February 2021</span>
+              
+                <span class="text-slate-300">·</span>
+                
+                <div class="flex flex-wrap gap-2">
+                    
+                    <button type="button" data-chip="1c" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">1С</button>
+                    
+                </div>
+                
+                <div class="flex flex-wrap gap-2">
+                    
+                    <button type="button" data-chip="code-smell" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">Code Smell</button>
+                    
+                </div>
+                
+              
+            </div>
+
+          </header>
+
+          <div class="mt-5">
+            <div class="prose-like">
+              <p>A couple of weeks ago, Alexander Kuntashov <a href="https://t.me/kuntashov_devnotes/479" rel="noopener noreferrer" target="_blank">posted</a> an amusing screenshot on his channel of an enumeration from the Electronic Documents Library. Whoever wrote it really had a thing for long abbreviations. I had a great time joking about the family resemblance between ИППДОИПУПДУКД and Moscow’s ГНУВНИВИПФИТ, then spotted this beauty in my own code:</p>
+<p><img alt="SKUUUID" src="https://kostyanetsky.ru/notes/en/skuuuid/skuuuid.png"/></p>
+<p>Not quite the master’s touch yet, of course, but definitely heading in the same direction. It reminded me of the parable about the speck in someone else’s eye and the great big log in your own :-)</p>
+            </div>
+          </div>
+          
+        </article>
+
+
+        
+            
+
+
+
+
+        <article class="rounded-2xl bg-white">
+
+          <header class="space-y-2">
+
+                        
+            <header class="space-y-2">
             <a href="https://kostyanetsky.ru/notes/en/date-literal-exceeds-3999"
                 class="inline text-2xl font-semibold tracking-tight hover:underline">
                 The Date Literal Problem During Totals Recalculation
@@ -1456,64 +1508,6 @@ WHERE
               <p><a href="https://twitter.com/webholt/status/923830370822389760" rel="noopener noreferrer" target="_blank"><img alt="Tweet" src="https://kostyanetsky.ru/notes/en/thisobject-thisobject/snap-tweet-webholt-923830370822389760.png"/></a></p>
 <p>I love JavaScript! Whenever some bizarre nonsense in my beloved platform pisses me off, I open any thread about web developers’ daily lives and calm down quickly, very quickly.</p>
 <p>Similar tricks are possible in 1C, though. JavaScript understands window.window.window.location, for example, while the platform understands <a href="https://kostyanetsky.ru/notes/en/thisobject-thisobject/thisobject-thisobject.png" rel="noopener noreferrer" target="_blank">this</a> :-)</p>
-            </div>
-          </div>
-          
-        </article>
-
-
-        
-            
-
-
-
-
-        <article class="rounded-2xl bg-white">
-
-          <header class="space-y-2">
-
-                        
-            <header class="space-y-2">
-            <a href="https://kostyanetsky.ru/notes/en/service-launcher-update"
-                class="inline text-2xl font-semibold tracking-tight hover:underline">
-                Service Launcher Update
-            </a>
-            </header>
-            
-
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-600">
-              <span>22 July 2020</span>
-              
-                <span class="text-slate-300">·</span>
-                
-                <div class="flex flex-wrap gap-2">
-                    
-                    <button type="button" data-chip="done" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">Done</button>
-                    
-                </div>
-                
-                <div class="flex flex-wrap gap-2">
-                    
-                    <button type="button" data-chip="powershell" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">Powershell</button>
-                    
-                </div>
-                
-                <div class="flex flex-wrap gap-2">
-                    
-                    <button type="button" data-chip="workplace" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">Workplace</button>
-                    
-                </div>
-                
-              
-            </div>
-
-          </header>
-
-          <div class="mt-5">
-            <div class="prose-like">
-              <p>I’ve improved <a href="https://kostyanetsky.ru/notes/en/service-launcher/" rel="noopener noreferrer" target="_blank">Service Launcher</a>. If you run the script without parameters, specifying neither -start nor -stop, it now decides for itself whether to start or stop the services.</p>
-<p>It checks the status of the first service in the list. If it’s running, the script stops everything on the list. If it’s stopped, the script tries to start them all.</p>
-<p>Why? If, like me, you run the script from a programmable keyboard, you now need only one key. Previously, you needed two: one to start the services and another to stop them.</p>
             </div>
           </div>
           

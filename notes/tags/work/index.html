@@ -366,6 +366,146 @@
 
                         
             <header class="space-y-2">
+            <a href="https://kostyanetsky.ru/notes/blessing-in-disguise"
+                class="inline text-2xl font-semibold tracking-tight hover:underline">
+                Не было бы счастья, да несчастье помогло
+            </a>
+            </header>
+            
+
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-600">
+              <span>19 декабря 2026</span>
+              
+                <span class="text-slate-300">·</span>
+                
+                <div class="flex flex-wrap gap-2">
+                    
+                    <button type="button" data-chip="1c" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">1С</button>
+                    
+                </div>
+                
+                <div class="flex flex-wrap gap-2">
+                    
+                    <button type="button" data-chip="work" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">Работа</button>
+                    
+                </div>
+                
+              
+            </div>
+
+          </header>
+
+          <div class="mt-5">
+            <div class="prose-like">
+              <p>Некоторое время назад обновляли нашу ферму фреш-приложений до очередного релиза. В нём мы наконец-то распилили старый документ взаиморасчётов — тяжёлый, запутанный, местами нелогичный. Под операции, за которые он раньше отвечал, мы спроектировали два <s>БОЛЬШИХ, ПРЕКРАСНЫХ</s> отдельных документа попроще.</p>
+<p>С конвертацией пришлось крепко повозиться. Среди прочего мы хотели, чтобы клиент и после обновления мог посмотреть, кто, когда и что менял в старом документе. Метаданные старого и новых документов по большей части не совпадали, но для наших целей это было не так уж важно.</p>
+<p>Короче, нужно переносить историю данных. Само по себе это несложно:</p>
+<ul>
+<li>При записи нового документа платформа сама создаст его первую версию.</li>
+<li>Сначала удалим её, а потом по очереди запишем все версии старого документа.</li>
+</ul>
+<p>Примерно так:</p>
+<pre><code>BeginTransaction();
+
+Try
+
+    DataHistory.DeleteVersions(FirstDocumentRef);
+
+    For Each VersionRow In Versions Do
+        DataHistory.WriteVersion(...);
+    EndDo;
+
+    CommitTransaction();
+
+Except
+    ...
+EndTry;    
+</code></pre>
+<h2>Проблема</h2>
+<p>На нескольких инстансах фреша обновление принялось падать на <code>WriteVersion()</code>, причём только в отдельных областях. Ошибка противная, хорошо знакомая:</p>
+<pre><code>Error calling context method (WriteVersion)
+...
+Errors occurred earlier in this transaction!
+</code></pre>
+<p>Да и в этих областях падало далеко не на каждом виде документов. Локально повторить не удалось. Зато во фреше при каждой попытке обновить инстанс проблема стреляла снова, но всякий раз в других областях.</p>
+<p>Интересно? Мне тоже стало очень любопытно.</p>
+<h2>Что нашлось в техжурнале</h2>
+<p>Первые гипотезы родились быстро. Может, СУБД вернула какую-то ошибку, а платформа её молча слопала? Или откуда-то взялся параллельный <code>UpdateHistory()</code>, который развалил всю малину? А ведь мы ещё и индексы таблиц истории данных в своё время вручную оптимизировали. Вдруг аукнулось?</p>
+<p>Гадать — глупо, так что сразу полез в техжурнал (<code>SDBL</code>, <code>DBMSSQL</code>, <code>EXCP</code>). Если упростить, картинка примерно такая:</p>
+<pre><code>SDBL     Func=BeginTransaction                                  ← BeginTransaction();
+DBMSSQL  SELECT ... FROM _DataHistoryLatestVersions1 ... Rows=0 ← DeleteVersions()
+SDBL     Func=setRollbackOnly                                   ← DeleteVersions()
+EXCP     Errors occurred earlier in this transaction!           ← WriteVersion()
+</code></pre>
+<p>То есть <code>DeleteVersions()</code> ищет версии документа, не находит ни одной (<code>Rows=0</code>) и… молча помечает транзакцию на откат (<code>setRollbackOnly</code>). Никаких исключений, с точки зрения платформы всё пучком, но при следующем же обращении к базе — в нашем случае это <code>WriteVersion()</code> — всё разваливается.</p>
+<p>(вот, казалось бы, попросили тебя что-то удалить; нечего удалять? ну и поезжай себе молча дальше! но нет, у 1С как обычно свой, особый путь)</p>
+<p>Кажется, что достаточно просто вытащить <code>DeleteVersions()</code> за пределы транзакции и всё заколосится. Но потом мне в голову пришла неприятная мысль. Как это у документа нет ни одной версии? История данных для него включена, и мы его только что создали. Хотя бы одна версия должна быть.</p>
+<h2>Куда делась первая версия?</h2>
+<p>Зашёл в проблемную область; для очистки совести проверил, что <code>DataHistory.GetSettings()</code> возвращает <code>Use = True</code>. Ладно, тут всё в порядке. Перезаписал один из документов, созданных при конвертации, — опа, история и правда не пишется. Опять-таки никаких ошибок, но версий истории данных при записи не создаётся. Принудительно дёрнул <code>UpdateHistory()</code> — глухо.</p>
+<p>Вот это уже серьёзнее. Полез в святая святых (в СУБД, я имею в виду), и всё быстро стало ясно.</p>
+<p>Напомню, настройки истории данных платформа хранит в <code>_DataHistorySettings</code>, а слепки метаданных объектов — в <code>_DataHistoryMetadata</code>. Для нашего вида документов в первой таблице настройка была, а вот во второй не нашлось ни одного слепка с отметкой, что у объекта есть настройки для этой области.</p>
+<p>В такой ситуации платформа молча выбрасывает из очереди истории данных все записи для документов этого вида. Опять-таки никаких исключений, просто теряет данные, которые должна сохранить.</p>
+<p><img alt="Wolf" src="https://kostyanetsky.ru/notes/blessing-in-disguise/wolf.gif"/></p>
+<p>(честно, у меня нет слов, ну как так-то? обезьяны бонобо по три штуки переодеваются в пальто и тайно работают на Дмитровском? отсюда эти приколы?)</p>
+<p>Проверил остальные объекты и области, где был сбой. Везде одна и та же картина.</p>
+<h2>Откуда взялся сбой в настройках истории данных?</h2>
+<p>Опущу само расследование (заметка и так получается большой), перейду сразу к результату.</p>
+<p>В общем, почти все проблемные виды документов появились как раз в этом релизе. </p>
+<p>Коротко о том, как мы включаем для таких объектов историю данных. У каждой области свои настройки истории. Перед запуском обработчиков обновления ERP перебирает все объекты метаданных и проверяет, для каких из них в этой области ещё нет настроек. Для таких объектов ERP включает историю через <code>DataHistory.SetSettings()</code> и записывает начальные версии.</p>
+<p>Во фреше области обновляются параллельно, фоновыми заданиями (скажем, по пять-десять заданий за раз). У нового объекта настроек гарантированно нет. Получается, при запуске обновления сразу несколько областей почти одновременно включают для него историю. Что будет, если две из них одновременно вызовут <code>SetSettings()</code> для одного и того же объекта?</p>
+<p>А будет следующее: платформа запишет в те самые две таблицы, которые я упоминал выше:</p>
+<ul>
+<li>В <code>_DataHistorySettings</code> у каждой области своя строка с настройками. Тут проблем нет.</li>
+<li>В <code>_DataHistoryMetadata</code> каждый новый слепок метаданных объекта получает очередной номер. Таблица общая для всех областей, а в уникальный индекс входят только <code>_MetadataId</code> и <code>_MetadataVersionNumber</code>.</li>
+</ul>
+<p>Если обе области вычислят следующий номер до того, как хотя бы одна из них запишет слепок, номер у них получится один и тот же. Кто первым успел вставить строку, тот и молодец. Второй ловит «Data uniqueness condition is violated». Короче, классическая гонка, один из четырёх всадников апокалипсиса любого разработчика (три других — cache invalidation, naming things и off-by-one errors).</p>
+<p>И это было бы даже ОК, если бы тут происходило исключение. Но <code>SetSettings()</code>, похоже, просто-напросто неатомарен. Изменения в <code>_DataHistorySettings</code> сохраняются, даже если при апдейте <code>_DataHistoryMetadata</code> случается сбой, и история данных для объекта считается включенной, хотя по факту работать не будет.</p>
+<h2>Как прекратить гонку при включении истории данных?</h2>
+<p>Нужно выстроить области цепочкой, чтобы они вызывали <code>SetSettings()</code> по очереди. Самый простой вариант — исключительная управляемая блокировка. Например, возьмём регистр сведений <code>SubsystemVersions</code>:</p>
+<pre><code>BeginTransaction();
+
+Try
+
+    DataLock = New DataLock;
+    LockItem = DataLock.Add("InformationRegister.SubsystemVersions");
+    LockItem.SetValue("SubsystemName", "AuditLogServer.DataHistorySettings");
+    LockItem.Mode = DataLockMode.Exclusive;
+    DataLock.Lock();
+
+    DataHistory.SetSettings(MetadataObject, Settings);
+
+    CommitTransaction();
+
+Except
+
+    RollbackTransaction();
+    Raise;
+
+EndTry;
+</code></pre>
+<p>Почему именно этот регистр? Он не разделён по областям, так что блокировка общая для всех. Пока одна область записывает настройки, остальные ждут. При этом запись с таким <code>SubsystemName</code> в регистре не нужна — блокировку можно поставить на само значение ключа.</p>
+<h2>Рефлексия</h2>
+<p>Короче, если бы <code>DeleteVersions()</code> не принялся ронять конвертацию своим дурацким откатом, мы бы на этот набор чудных дизайнерских решений разработчиков платформы, скорее всего, так и не вышли. В некоторых областях история для новых видов документов не работала бы и мы бы об этом ничего не узнали бы. Кроме того, история данных исходных документов взаиморасчётов была бы потеряна. Так что... Спасибо разработчикам платформы, наверное?</p>
+<p>В любом случае расследование получилось прикольное. Было интересно покопаться под капотом.</p>
+<p>(думаю, из меня вышел бы неплохой проктолог, просто где-то в жизни свернул не туда)</p>
+            </div>
+          </div>
+          
+        </article>
+
+
+        
+            
+
+
+
+
+        <article class="rounded-2xl bg-white">
+
+          <header class="space-y-2">
+
+                        
+            <header class="space-y-2">
             <a href="https://kostyanetsky.ru/notes/date-literal-exceeds-3999-once-again"
                 class="inline text-2xl font-semibold tracking-tight hover:underline">
                 Номер года в литерале типа дата превышает 3999
@@ -1506,70 +1646,6 @@ CREATE NONCLUSTERED INDEX IX_DataHistoryVersions_MetadataVersionNumber
 <p>Чем забавный? Ну, невольно вспомнил про <a href="https://forum.mista.ru" rel="noopener noreferrer" target="_blank">Мисту</a>. В среде 1С-разработчиков это синоним слова "токсичность": мол, спросишь там что-нибудь — получишь ушат помоев за шиворот вместо ответа. Здесь, конечно, не так всё запущено, но ребята, с завидным упорством ссылающиеся на 14-и страничный мануал, здорово рассмешили.</p>
 <p>Одно радует: к концу треда всё же нашёлся отважный повстанец, который просто взял и запостил нужный параметр для декоратора.</p>
 <p>Не все герои носят плащи, ей-богу.</p>
-            </div>
-          </div>
-          
-        </article>
-
-
-        
-            
-
-
-
-
-        <article class="rounded-2xl bg-white">
-
-          <header class="space-y-2">
-
-                        
-            <header class="space-y-2">
-            <a href="https://kostyanetsky.ru/notes/crossed"
-                class="inline text-2xl font-semibold tracking-tight hover:underline">
-                Румынская фича
-            </a>
-            </header>
-            
-
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-600">
-              <span>30 августа 2023</span>
-              
-                <span class="text-slate-300">·</span>
-                
-                <div class="flex flex-wrap gap-2">
-                    
-                    <button type="button" data-chip="meanwhile" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">Тем временем</button>
-                    
-                </div>
-                
-                <div class="flex flex-wrap gap-2">
-                    
-                    <button type="button" data-chip="work" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">Работа</button>
-                    
-                </div>
-                
-              
-            </div>
-
-          </header>
-
-          <div class="mt-5">
-            <div class="prose-like">
-              <p>Делаю для нашего клиентского портала функцию восстановления пароля через SMS. Добрался до <a href="https://support.twilio.com/hc/en-us/articles/223133767-International-support-for-Alphanumeric-Sender-ID" rel="noopener noreferrer" target="_blank">документации</a> Twilio о поддержке <a href="https://www.twilio.com/docs/glossary/what-alphanumeric-sender-id" rel="noopener noreferrer" target="_blank">буквенно-цифрового ID отправителя</a> в разных странах; эта фича позволяет отправлять сообщения так, чтобы получатель видел не номер отправителя, а что-то осмысленное (название компании, например). </p>
-<p>При этом фича везде зарегулирована по-своему: где-то просто работает, где-то нужна регистрация.</p>
-<p>Читаю:</p>
-<p><img alt="Скрин" src="https://kostyanetsky.ru/notes/crossed/twilio.png"/></p>
-<p>🤔</p>
-<ul>
-<li>Португалия: да</li>
-<li>Пуэрто-Рико: нет</li>
-<li>Катар: да (с регистрацией)</li>
-<li>Реюньон: да</li>
-<li>Румыния: да (с регистрацией) (но бойтесь Дракулы)</li>
-</ul>
-<p>Не знаю, как ещё объяснить это кладбище.</p>
-<p>UPD: Нашёл разгадку. Могильные кресты означают, что за регистрацию нужно заплатить 700 баксов. </p>
-<p>Объяснение про Дракулу мне нравилось больше.</p>
             </div>
           </div>
           

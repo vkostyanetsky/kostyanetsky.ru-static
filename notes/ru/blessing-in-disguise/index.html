@@ -1,0 +1,313 @@
+﻿
+
+<!doctype html>
+<html lang="ru" class="text-[18px] leading-[1.65]">
+  <head>
+
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+    <title>Не было бы счастья, да несчастье помогло</title>
+
+    <meta name="description" content="Как DeleteVersions() вывел нас на гонку в настройках истории данных." />
+    
+    
+    <link rel="canonical" href="https://kostyanetsky.ru/notes/blessing-in-disguise">
+    
+    <link rel="alternate" hreflang="ru" href="https://kostyanetsky.ru/notes/blessing-in-disguise">
+    
+    <link rel="alternate" hreflang="en" href="https://kostyanetsky.ru/notes/en/blessing-in-disguise">
+    
+    
+    
+
+    <!-- RSS -->
+
+    <link rel="alternate" type="application/rss+xml" title="Сайт Влада" href="https://kostyanetsky.ru/ru/rss.xml" />
+
+    <!-- Icons -->
+
+    <link rel="icon" href="https://kostyanetsky.ru/favicon.ico">
+    <link rel="icon" href="https://kostyanetsky.ru/assets/icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="https://kostyanetsky.ru/assets/icons/apple-touch-icon.png">
+    <link rel="manifest" href="https://kostyanetsky.ru/manifest.webmanifest">    
+
+    <!-- Open Graph -->
+
+    <meta property="og:title" content="Не было бы счастья, да несчастье помогло"/>
+    <meta property="og:description" content="Как DeleteVersions() вывел нас на гонку в настройках истории данных."/>
+    <meta property="og:image" content="https://kostyanetsky.ru/assets/images/og.jpg">
+    <meta property="og:type" content="article"/>
+    <meta property="og:url" content="https://kostyanetsky.ru/notes/blessing-in-disguise" />
+
+    <!-- CSS -->
+     
+    <link rel="stylesheet" href="/assets/css/tailwind.css">
+    <link rel="stylesheet" href="/assets/css/site.css">
+
+    <!-- Blog -->
+
+    <script>
+        let ctrlLeftUrl     = "https://kostyanetsky.ru/notes/ru/reordered-uuid";
+        let ctrlRightUrl    = "";
+    </script>
+    
+    <script src="https://kostyanetsky.ru/assets/js/hotkeys.js"></script>    
+
+  </head>
+
+  <body class="min-h-screen bg-white text-slate-900">
+
+    <!-- header -->
+    <header class="border-b border-slate-200">
+        <div class="mx-auto w-full max-w-4xl px-4 py-5">
+            <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2">
+
+                <!-- header: main menu -->
+                <nav class="flex flex-wrap items-baseline gap-x-5 gap-y-2 text-sm">
+                    
+                    
+                    
+                    
+                    
+
+                    
+                    
+                    <a class="inline-block text-[1.25rem] leading-tight mr-4 border-b border-current no-underline transition-opacity hover:opacity-70 text-blue-600" href="https://kostyanetsky.ru/ru/">Сайт Влада</a>
+                    
+
+                    
+                    
+                    
+
+                    
+                    
+                    <a class="inline-block text-[1.25rem] leading-tight mr-4 border-b border-current no-underline transition-opacity hover:opacity-70 text-orange-600" href="https://kostyanetsky.ru/notes/ru/">Заметки</a>
+                    
+                </nav>
+
+                <!-- header: mirror link & edit link -->
+                <div class="ml-auto flex items-center gap-4">
+                    
+                    
+                        <a
+                        title="Видите опечатку? Поправьте меня!"
+                        href="https://github.com/vkostyanetsky/kostyanetsky.ru/edit/main/notes/blessing-in-disguise/ru.md"
+                        class="inline-block text-[1.35rem] leading-none text-blue-600 no-underline transition-opacity hover:opacity-70"
+                        >✎</a>
+                    
+                    
+
+                    
+
+                    <a
+                        href="https://kostyanetsky.ru/notes/en/blessing-in-disguise"
+                        class="inline-block text-[1rem] leading-tight text-blue-600 border-b border-current no-underline transition-opacity hover:opacity-70"
+                        title="EN"
+                    >
+                        EN
+                    </a>
+                    
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- content -->
+    <main
+      class="mx-auto w-full max-w-4xl px-4 py-10"
+      id="pageMeta"
+      data-page=""
+      data-total-notes=""
+      data-total-pages=""
+    >
+      <a id="top" class="block scroll-mt-24"></a>
+
+      
+
+      <section id="staticNotes" class="space-y-12">
+        <article class="rounded-2xl bg-white">
+          
+          <header class="text-3xl font-semibold tracking-tight space-y-2">
+            Не было бы счастья, да несчастье помогло
+          </header>
+
+          
+          <div class="mt-5">
+            
+
+
+
+
+        <article class="rounded-2xl bg-white">
+
+          <header class="space-y-2">
+
+            
+
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-600">
+              <span>19 декабря 2026</span>
+              
+                <span class="text-slate-300">·</span>
+                
+                <div class="flex flex-wrap gap-2">
+                    
+                    <a href="https://kostyanetsky.ru/notes/ru/tags/1c/" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">1С</a>
+                    
+                </div>
+                
+                <div class="flex flex-wrap gap-2">
+                    
+                    <a href="https://kostyanetsky.ru/notes/ru/tags/work/" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">Работа</a>
+                    
+                </div>
+                
+              
+            </div>
+
+          </header>
+
+          <div class="mt-5">
+            <div class="prose-like">
+              <p>Некоторое время назад обновляли нашу ферму фреш-приложений до очередного релиза. В нём мы наконец-то распилили старый документ взаиморасчётов — тяжёлый, запутанный, местами нелогичный. Под операции, за которые он раньше отвечал, мы спроектировали два <s>БОЛЬШИХ, ПРЕКРАСНЫХ</s> отдельных документа попроще.</p>
+<p>С конвертацией пришлось крепко повозиться. Среди прочего мы хотели, чтобы клиент и после обновления мог посмотреть, кто, когда и что менял в старом документе. Метаданные старого и новых документов по большей части не совпадали, но для наших целей это было не так уж важно.</p>
+<p>Короче, нужно переносить историю данных. Само по себе это несложно:</p>
+<ul>
+<li>При записи нового документа платформа сама создаст его первую версию.</li>
+<li>Сначала удалим её, а потом по очереди запишем все версии старого документа.</li>
+</ul>
+<p>Примерно так:</p>
+<pre><code>BeginTransaction();
+
+Try
+
+    DataHistory.DeleteVersions(FirstDocumentRef);
+
+    For Each VersionRow In Versions Do
+        DataHistory.WriteVersion(...);
+    EndDo;
+
+    CommitTransaction();
+
+Except
+    ...
+EndTry;    
+</code></pre>
+<h2>Проблема</h2>
+<p>На нескольких инстансах фреша обновление принялось падать на <code>WriteVersion()</code>, причём только в отдельных областях. Ошибка противная, хорошо знакомая:</p>
+<pre><code>Error calling context method (WriteVersion)
+...
+Errors occurred earlier in this transaction!
+</code></pre>
+<p>Да и в этих областях падало далеко не на каждом виде документов. Локально повторить не удалось. Зато во фреше при каждой попытке обновить инстанс проблема стреляла снова, но всякий раз в других областях.</p>
+<p>Интересно? Мне тоже стало очень любопытно.</p>
+<h2>Что нашлось в техжурнале</h2>
+<p>Первые гипотезы родились быстро. Может, СУБД вернула какую-то ошибку, а платформа её молча слопала? Или откуда-то взялся параллельный <code>UpdateHistory()</code>, который развалил всю малину? А ведь мы ещё и индексы таблиц истории данных в своё время вручную оптимизировали. Вдруг аукнулось?</p>
+<p>Гадать — глупо, так что сразу полез в техжурнал (<code>SDBL</code>, <code>DBMSSQL</code>, <code>EXCP</code>). Если упростить, картинка примерно такая:</p>
+<pre><code>SDBL     Func=BeginTransaction                                  ← BeginTransaction();
+DBMSSQL  SELECT ... FROM _DataHistoryLatestVersions1 ... Rows=0 ← DeleteVersions()
+SDBL     Func=setRollbackOnly                                   ← DeleteVersions()
+EXCP     Errors occurred earlier in this transaction!           ← WriteVersion()
+</code></pre>
+<p>То есть <code>DeleteVersions()</code> ищет версии документа, не находит ни одной (<code>Rows=0</code>) и… молча помечает транзакцию на откат (<code>setRollbackOnly</code>). Никаких исключений, с точки зрения платформы всё пучком, но при следующем же обращении к базе — в нашем случае это <code>WriteVersion()</code> — всё разваливается.</p>
+<p>(вот, казалось бы, попросили тебя что-то удалить; нечего удалять? ну и поезжай себе молча дальше! но нет, у 1С как обычно свой, особый путь)</p>
+<p>Кажется, что достаточно просто вытащить <code>DeleteVersions()</code> за пределы транзакции и всё заколосится. Но потом мне в голову пришла неприятная мысль. Как это у документа нет ни одной версии? История данных для него включена, и мы его только что создали. Хотя бы одна версия должна быть.</p>
+<h2>Куда делась первая версия?</h2>
+<p>Зашёл в проблемную область; для очистки совести проверил, что <code>DataHistory.GetSettings()</code> возвращает <code>Use = True</code>. Ладно, тут всё в порядке. Перезаписал один из документов, созданных при конвертации, — опа, история и правда не пишется. Опять-таки никаких ошибок, но версий истории данных при записи не создаётся. Принудительно дёрнул <code>UpdateHistory()</code> — глухо.</p>
+<p>Вот это уже серьёзнее. Полез в святая святых (в СУБД, я имею в виду), и всё быстро стало ясно.</p>
+<p>Напомню, настройки истории данных платформа хранит в <code>_DataHistorySettings</code>, а слепки метаданных объектов — в <code>_DataHistoryMetadata</code>. Для нашего вида документов в первой таблице настройка была, а вот во второй не нашлось ни одного слепка с отметкой, что у объекта есть настройки для этой области.</p>
+<p>В такой ситуации платформа молча выбрасывает из очереди истории данных все записи для документов этого вида. Опять-таки никаких исключений, просто теряет данные, которые должна сохранить.</p>
+<p><img alt="Wolf" src="https://kostyanetsky.ru/notes/ru/blessing-in-disguise/wolf.gif"/></p>
+<p>(честно, у меня нет слов, ну как так-то? обезьяны бонобо по три штуки переодеваются в пальто и тайно работают на Дмитровском? отсюда эти приколы?)</p>
+<p>Проверил остальные объекты и области, где был сбой. Везде одна и та же картина.</p>
+<h2>Откуда взялся сбой в настройках истории данных?</h2>
+<p>Опущу само расследование (заметка и так получается большой), перейду сразу к результату.</p>
+<p>В общем, почти все проблемные виды документов появились как раз в этом релизе. </p>
+<p>Коротко о том, как мы включаем для таких объектов историю данных. У каждой области свои настройки истории. Перед запуском обработчиков обновления ERP перебирает все объекты метаданных и проверяет, для каких из них в этой области ещё нет настроек. Для таких объектов ERP включает историю через <code>DataHistory.SetSettings()</code> и записывает начальные версии.</p>
+<p>Во фреше области обновляются параллельно, фоновыми заданиями (скажем, по пять-десять заданий за раз). У нового объекта настроек гарантированно нет. Получается, при запуске обновления сразу несколько областей почти одновременно включают для него историю. Что будет, если две из них одновременно вызовут <code>SetSettings()</code> для одного и того же объекта?</p>
+<p>А будет следующее: платформа запишет в те самые две таблицы, которые я упоминал выше:</p>
+<ul>
+<li>В <code>_DataHistorySettings</code> у каждой области своя строка с настройками. Тут проблем нет.</li>
+<li>В <code>_DataHistoryMetadata</code> каждый новый слепок метаданных объекта получает очередной номер. Таблица общая для всех областей, а в уникальный индекс входят только <code>_MetadataId</code> и <code>_MetadataVersionNumber</code>.</li>
+</ul>
+<p>Если обе области вычислят следующий номер до того, как хотя бы одна из них запишет слепок, номер у них получится один и тот же. Кто первым успел вставить строку, тот и молодец. Второй ловит «Data uniqueness condition is violated». Короче, классическая гонка, один из четырёх всадников апокалипсиса любого разработчика (три других — cache invalidation, naming things и off-by-one errors).</p>
+<p>И это было бы даже ОК, если бы тут происходило исключение. Но <code>SetSettings()</code>, похоже, просто-напросто неатомарен. Изменения в <code>_DataHistorySettings</code> сохраняются, даже если при апдейте <code>_DataHistoryMetadata</code> случается сбой, и история данных для объекта считается включенной, хотя по факту работать не будет.</p>
+<h2>Как прекратить гонку при включении истории данных?</h2>
+<p>Нужно выстроить области цепочкой, чтобы они вызывали <code>SetSettings()</code> по очереди. Самый простой вариант — исключительная управляемая блокировка. Например, возьмём регистр сведений <code>SubsystemVersions</code>:</p>
+<pre><code>BeginTransaction();
+
+Try
+
+    DataLock = New DataLock;
+    LockItem = DataLock.Add("InformationRegister.SubsystemVersions");
+    LockItem.SetValue("SubsystemName", "AuditLogServer.DataHistorySettings");
+    LockItem.Mode = DataLockMode.Exclusive;
+    DataLock.Lock();
+
+    DataHistory.SetSettings(MetadataObject, Settings);
+
+    CommitTransaction();
+
+Except
+
+    RollbackTransaction();
+    Raise;
+
+EndTry;
+</code></pre>
+<p>Почему именно этот регистр? Он не разделён по областям, так что блокировка общая для всех. Пока одна область записывает настройки, остальные ждут. При этом запись с таким <code>SubsystemName</code> в регистре не нужна — блокировку можно поставить на само значение ключа.</p>
+<h2>Рефлексия</h2>
+<p>Короче, если бы <code>DeleteVersions()</code> не принялся ронять конвертацию своим дурацким откатом, мы бы на этот набор чудных дизайнерских решений разработчиков платформы, скорее всего, так и не вышли. В некоторых областях история для новых видов документов не работала бы и мы бы об этом ничего не узнали бы. Кроме того, история данных исходных документов взаиморасчётов была бы потеряна. Так что... Спасибо разработчикам платформы, наверное?</p>
+<p>В любом случае расследование получилось прикольное. Было интересно покопаться под капотом.</p>
+<p>(думаю, из меня вышел бы неплохой проктолог, просто где-то в жизни свернул не туда)</p>
+            </div>
+          </div>
+          
+        </article>
+
+
+          </div>
+
+        </article>
+
+      </section>
+        
+      <!-- Static pagination (works without JS; hide during search) -->
+      <nav id="pagination" class="mt-10 flex items-center justify-between">
+        
+        <a
+          id="prevLink"
+          href="https://kostyanetsky.ru/notes/ru/reordered-uuid"
+          class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-50"
+        >
+          ← UUID в базе данных 1C
+        </a>
+        
+        <span class="w-[1px]"></span>
+        
+      </nav>
+
+
+
+    </main>
+
+    <!-- footer -->
+    <footer class="mt-12 border-t border-slate-200">
+      <div class="mx-auto w-full max-w-4xl px-4 py-8 text-sm text-slate-600">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <p>Влад Костянецкий</p>
+          <p>
+            <a class="text-slate-900 underline decoration-slate-300 hover:decoration-slate-500" href="https://kostyanetsky.ru/ru/rss.xml">RSS</a>
+            <span class="mx-2 text-slate-300">·</span>
+            <a class="text-slate-900 underline decoration-slate-300 hover:decoration-slate-500" href="https://github.com/vkostyanetsky">GitHub</a>
+            <span class="mx-2 text-slate-300">·</span>
+            <a class="text-slate-900 underline decoration-slate-300 hover:decoration-slate-500" href="https://t.me/tell_me_alisa">Telegram</a>            
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    
+  </body>
+</html>

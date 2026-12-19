@@ -119,7 +119,7 @@
       class="mx-auto w-full max-w-4xl px-4 py-10"
       id="pageMeta"
       data-page="6"
-      data-total-notes="1"
+      data-total-notes="2"
       data-total-pages="6"
     >
       <a id="top" class="block scroll-mt-24"></a>
@@ -165,7 +165,7 @@
         </div>
 
         <p class="text-sm text-slate-600">
-          Shown: <span id="count" class="font-semibold text-slate-900">1</span>
+          Shown: <span id="count" class="font-semibold text-slate-900">2</span>
           <span class="text-slate-400">·</span>
           <span id="pageInfo">Page 6 of 6</span>
         </p>
@@ -354,6 +354,72 @@
 
       <!-- Static notes (SEO + no-JS fallback) -->
       <section id="staticNotes" class="mt-10 space-y-12">
+        
+            
+
+
+
+
+        <article class="rounded-2xl bg-white">
+
+          <header class="space-y-2">
+
+                        
+            <header class="space-y-2">
+            <a href="https://kostyanetsky.ru/notes/en/bus-trips-uploading"
+                class="inline text-2xl font-semibold tracking-tight hover:underline">
+                Exporting Bus Schedules
+            </a>
+            </header>
+            
+
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-600">
+              <span>17 November 2017</span>
+              
+                <span class="text-slate-300">·</span>
+                
+                <div class="flex flex-wrap gap-2">
+                    
+                    <button type="button" data-chip="1c" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">1С</button>
+                    
+                </div>
+                
+                <div class="flex flex-wrap gap-2">
+                    
+                    <button type="button" data-chip="done" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">Done</button>
+                    
+                </div>
+                
+                <div class="flex flex-wrap gap-2">
+                    
+                    <button type="button" data-chip="work" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 cursor-pointer transition hover:bg-slate-100">Work</button>
+                    
+                </div>
+                
+              
+            </div>
+
+          </header>
+
+          <div class="mt-5">
+            <div class="prose-like">
+              <p>Ever since my colleagues and I redid the automation at <a href="http://kpat.ru/" rel="noopener noreferrer" target="_blank">KPAT</a>, it has been running on <a href="http://avibus.pro/standalone/" rel="noopener noreferrer" target="_blank">Bus Terminal Management</a>. It’s a 1C:Enterprise configuration, so hooking it up to pretty much anything is fairly quick.</p>
+<p>First up, we wanted to send the bus schedules to E-Traffic and Yandex Schedules.</p>
+<h2>What Are These Services?</h2>
+<p>The first, <a href="http://e-traffic.ru" rel="noopener noreferrer" target="_blank">E-Traffic</a>, is Russia’s largest aggregator of bus terminal data. It collects information about scheduled departures and acts as an electronic ticket agent. Passengers don’t have to fight their way through individual bus terminal websites: E-Traffic lets them buy a ticket from anywhere to anywhere.</p>
+<p>As for <a href="http://rasp.yandex.ru" rel="noopener noreferrer" target="_blank">Yandex Schedules</a>, it’s one of the Russian search engine’s side projects. Like E-Traffic, it’s mainly for passengers, and it can quickly put together fairly complicated routes with transfers. It doesn’t sell tickets, though.</p>
+<h2>How Did We Build the Export?</h2>
+<p>At first, we built a fairly elaborate setup to send schedules to both systems. We worked our asses off, until a conversation revealed that E-Traffic already knew how to pass schedules on to Yandex. Just like that, half the job disappeared.</p>
+<p>On the technical side, we made a web service for Bus Terminal Management. E-Traffic sent a SOAP request, the service gathered the bus schedule data from the 1C:Enterprise infobase, and back came some XML.</p>
+<p>We didn’t even have to write code to fetch schedules from every terminal in the KPAT network: all schedules are created and stored in one place, the main node of the distributed infobase, and that’s where we deployed the web service. In the end, coordination took longer than programming.</p>
+<h2>Where Can You See It?</h2>
+<p>The inner workings aren’t visible from outside, and there’s nothing unusual there anyway: robots talking to robots, big deal :-) The result of their chatter is much more interesting! For example, here’s today’s <a href="https://rasp.yandex.ru/search/bus/?fromName=Кемерово&amp;toName=Новокузнецк&amp;fromId=c64&amp;toId=c237&amp;when=сегодня" rel="noopener noreferrer" target="_blank">schedule</a> from Kemerovo to Novokuznetsk.</p>
+            </div>
+          </div>
+          
+        </article>
+
+
         
             
 
