@@ -257,7 +257,7 @@ Except
 EndTry;
 </code></pre>
 <p>Why this register? It isn’t partitioned by data area, so all areas share the same lock. While one area writes its settings, the others wait. We don’t even need a record with that <code>SubsystemName</code> in the register. We can lock the key value itself.</p>
-<h2>Thanks, I Guess</h2>
+<h2>Thanks?</h2>
 <p>Honestly, if <code>DeleteVersions()</code> hadn’t started killing the conversion with that stupid rollback, we’d probably never have stumbled across this delightful collection of design decisions by the platform developers. In some areas, the platform wouldn’t have recorded a single change to documents of the new types, and we’d have been none the wiser. Some areas would also have lost the entire history of the original settlement documents. So… thanks, platform developers, I guess?</p>
 <p>Anyway, that was a fun one to track down. I enjoyed poking around under the hood.</p>
 <p>(I think I’d have made a pretty good proctologist. Somewhere along the way, I just took a wrong turn.)</p>
