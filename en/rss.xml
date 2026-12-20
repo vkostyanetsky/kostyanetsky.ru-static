@@ -13,8 +13,8 @@
             <link>https://kostyanetsky.ru/notes/en/blessing-in-disguise</link>
             <guid isPermaLink="false">note-blessing-in-disguise-en</guid>
             <pubDate>Sat, 19 Dec 2026 23:54:17 +0000</pubDate>
-            <description>&lt;p&gt;A while back, we were rolling out a new release across our Fresh application farm. In that release, we’d finally split up our old settlement document. It was a beast — unwieldy, convoluted, and occasionally downright baffling. We’d taken all the operations it handled and divided them between two &lt;s&gt;BIG, BEAUTIFUL&lt;/s&gt; simpler document types.&lt;/p&gt;
-&lt;p&gt;Getting the conversion right took some doing. For one thing, we wanted customers to be able to look up who changed what in the old document and when, even after the upgrade. The new document types had very little metadata in common with the old one, but that didn’t matter much for our purposes.&lt;/p&gt;
+            <description>&lt;p&gt;Oh, right. In &lt;a href=&#34;https://kostyanetsky.ru/notes/en/reordered-uuid&#34; rel=&#34;noopener noreferrer&#34; target=&#34;_blank&#34;&gt;my last post&lt;/a&gt;, I promised you a story about Fresh. A while back, we were rolling out a new release across our Fresh application farm. In that release, we’d finally split up our old settlement document type. It was a beast — unwieldy, convoluted, and occasionally downright baffling. We’d taken all the operations it handled and divided them between two &lt;s&gt;BIG, BEAUTIFUL&lt;/s&gt; simpler document types.&lt;/p&gt;
+&lt;p&gt;Getting the conversion right took some doing. For one thing, we wanted customers to be able to look up who changed what in the old documents and when, even after the upgrade. The new document types had very little metadata in common with the old one, but that didn’t matter much for our purposes.&lt;/p&gt;
 &lt;p&gt;In short, we had to migrate the data history. Easy enough on its own.&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;When we save a new document, the platform automatically creates its first version.&lt;/li&gt;
@@ -38,13 +38,13 @@ Except
 EndTry;    
 &lt;/code&gt;&lt;/pre&gt;
 &lt;h2&gt;The Problem&lt;/h2&gt;
-&lt;p&gt;On a few of our Fresh instances, the upgrade started failing at &lt;code&gt;WriteVersion()&lt;/code&gt;, and only in certain data areas. The error was a nasty one, and all too familiar.&lt;/p&gt;
+&lt;p&gt;On a few of our Fresh instances, the upgrade started failing at &lt;code&gt;WriteVersion()&lt;/code&gt;. The error was a nasty one, and all too familiar.&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;Error calling context method (WriteVersion)
 ...
 Errors occurred earlier in this transaction!
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;Even in those areas, it only happened with certain document types. I couldn’t reproduce it locally. On Fresh, though, every time we tried to upgrade an instance, it blew up again. In different areas each time.&lt;/p&gt;
-&lt;p&gt;Curious? So was I.&lt;/p&gt;
+&lt;p&gt;The upgrade failed in some data areas, and even there, only for certain document types. I couldn’t reproduce it locally. On Fresh, though, every time we tried to upgrade an instance, it blew up again. In different areas each time.&lt;/p&gt;
+&lt;p&gt;Wondering what was going on? So was I.&lt;/p&gt;
 &lt;h2&gt;Who Killed the Transaction?&lt;/h2&gt;
 &lt;p&gt;It didn’t take long to come up with a few theories. Maybe the DBMS had returned an error and the platform had quietly swallowed it? Or maybe an &lt;code&gt;UpdateHistory()&lt;/code&gt; call was running in parallel and had thrown a wrench in the works? Come to think of it, we’d also tweaked the indexes on the data history tables by hand a while back. Had that come back to bite us?&lt;/p&gt;
 &lt;p&gt;No point guessing, so I went straight to the technological log (&lt;code&gt;SDBL&lt;/code&gt;, &lt;code&gt;DBMSSQL&lt;/code&gt;, &lt;code&gt;EXCP&lt;/code&gt;). Here’s the abridged version.&lt;/p&gt;
@@ -54,13 +54,12 @@ SDBL     Func=setRollbackOnly                                   ← DeleteVersio
 EXCP     Errors occurred earlier in this transaction!           ← WriteVersion()
 &lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;So &lt;code&gt;DeleteVersions()&lt;/code&gt; looks for versions of the document, finds none (&lt;code&gt;Rows=0&lt;/code&gt;), and… quietly marks the transaction for rollback (&lt;code&gt;setRollbackOnly&lt;/code&gt;). No exceptions. As far as the platform’s concerned, everything’s peachy. Then the very next call to the database — &lt;code&gt;WriteVersion()&lt;/code&gt; in our case — blows up.&lt;/p&gt;
-&lt;p&gt;(I mean, someone asks you to delete something. Nothing to delete? Great, just move along! But no, as usual, 1C has its own very special way of doing things.)&lt;/p&gt;
+&lt;p&gt;(I mean, someone asks you to delete something. Nothing to delete? Then just commit anyway. It’s practically free! But no, as usual, the platform has its own very special way of doing things.)&lt;/p&gt;
 &lt;p&gt;Looks like all we need to do is move &lt;code&gt;DeleteVersions()&lt;/code&gt; outside the transaction and we’re golden. Then an unpleasant thought struck me. What do you mean, the document has &lt;em&gt;no versions&lt;/em&gt;? We’ve got data history enabled for it, and we’ve just created it. There has to be at least one.&lt;/p&gt;
 &lt;h2&gt;Schrödinger’s Data History&lt;/h2&gt;
 &lt;p&gt;I logged into one of the affected areas and, just for my own peace of mind, checked that &lt;code&gt;DataHistory.GetSettings()&lt;/code&gt; returned &lt;code&gt;Use = True&lt;/code&gt;. So far, so good. I took one of the documents the conversion had created and saved it again. Sure enough, no history. Once again, no errors, but saving the document didn’t create a version. I called &lt;code&gt;UpdateHistory()&lt;/code&gt; manually. Still nothing.&lt;/p&gt;
 &lt;p&gt;Now &lt;em&gt;that&lt;/em&gt; was a bit more serious. I ventured into the inner sanctum (the DBMS, I mean), and things cleared up pretty quickly.&lt;/p&gt;
-&lt;p&gt;As a reminder, the platform stores data history settings in &lt;code&gt;_DataHistorySettings&lt;/code&gt; and snapshots of each object’s metadata in &lt;code&gt;_DataHistoryMetadata&lt;/code&gt;. Our document type had a settings row in the first table. In the second, I couldn’t find a single snapshot with a flag indicating that the object had settings for that area.&lt;/p&gt;
-&lt;p&gt;When that happens, the platform quietly drops every entry for that document type from the data history queue. Again, no exceptions. It just loses the very data it’s supposed to save.&lt;/p&gt;
+&lt;p&gt;As a reminder, the platform stores data history settings in &lt;code&gt;_DataHistorySettings&lt;/code&gt; and snapshots of each object’s metadata in &lt;code&gt;_DataHistoryMetadata&lt;/code&gt;. Our document type had a settings row in the first table, but I couldn’t find a single matching snapshot in the second. So the platform quietly drops every entry for that document type from the data history queue. Again, no exceptions. It just loses the very data it’s supposed to save.&lt;/p&gt;
 &lt;p&gt;&lt;img alt=&#34;Wolf&#34; src=&#34;https://kostyanetsky.ru/notes/en/blessing-in-disguise/wolf.gif&#34;/&gt;&lt;/p&gt;
 &lt;p&gt;(Honestly, I’m speechless. How does this even happen? Are there bonobos secretly working at 1C on Dmitrovskoye Highway, three to a trench coat? Is that where all this stuff comes from?)&lt;/p&gt;
 &lt;p&gt;I checked the other objects and areas where the upgrade had failed. Same story everywhere.&lt;/p&gt;
@@ -68,16 +67,17 @@ EXCP     Errors occurred earlier in this transaction!           ← WriteVersion
 &lt;p&gt;So what went wrong with the data history settings? I’ll spare you the detective work (this post’s getting long enough as it is) and cut to the chase.&lt;/p&gt;
 &lt;p&gt;Almost all the affected document types were new in this release.&lt;/p&gt;
 &lt;p&gt;Here’s how we enable data history for new objects. Each area has its own history settings. Before running the upgrade handlers, ERP goes through all the metadata objects and checks which ones don’t have settings yet in that area. For those objects, ERP calls &lt;code&gt;DataHistory.SetSettings()&lt;/code&gt; to enable history, then writes the initial versions.&lt;/p&gt;
-&lt;p&gt;Fresh upgrades areas in parallel using background jobs, say five to ten at a time. A brand-new object won’t have settings anywhere yet. So when an upgrade kicks off, several areas start enabling history for the same object at pretty much the same time. What happens if two of them call &lt;code&gt;SetSettings()&lt;/code&gt; for that object simultaneously?&lt;/p&gt;
-&lt;p&gt;Each call writes to the two tables I mentioned earlier.&lt;/p&gt;
+&lt;p&gt;Fresh uses background jobs to upgrade data areas in parallel, say five to ten areas at a time. A brand-new object won’t have settings anywhere yet. So when an upgrade kicks off, several areas start enabling history for the same object at pretty much the same time. What happens if two of them call &lt;code&gt;SetSettings()&lt;/code&gt; simultaneously for the same document type?&lt;/p&gt;
+&lt;p&gt;Here’s what happens. On each call, the platform writes to the two tables I mentioned earlier.&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;In &lt;code&gt;_DataHistorySettings&lt;/code&gt;, each area gets its own settings row. No problem there.&lt;/li&gt;
 &lt;li&gt;In &lt;code&gt;_DataHistoryMetadata&lt;/code&gt;, each new snapshot of an object’s metadata gets the next number in the sequence. All areas share this table, and the unique index covers just &lt;code&gt;_MetadataId&lt;/code&gt; and &lt;code&gt;_MetadataVersionNumber&lt;/code&gt;.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;If both areas work out the next number before either one writes its snapshot, they’ll come up with the same number. Whoever gets their row in first wins. The runner-up gets a “Data uniqueness condition is violated” error. A classic race condition, in other words. One of the Four Horsemen of the Developer Apocalypse (the other three being cache invalidation, naming things, and off-by-one errors).&lt;/p&gt;
 &lt;p&gt;And I could live with that if the platform threw an exception at this point. But it looks like &lt;code&gt;SetSettings()&lt;/code&gt; simply isn’t atomic. The changes to &lt;code&gt;_DataHistorySettings&lt;/code&gt; stick even if the update to &lt;code&gt;_DataHistoryMetadata&lt;/code&gt; fails. As far as the platform’s concerned, data history is now enabled for the object. In practice, it won’t record a thing.&lt;/p&gt;
-&lt;h2&gt;One at a Time, Please&lt;/h2&gt;
-&lt;p&gt;We need to get the areas to line up and take turns calling &lt;code&gt;SetSettings()&lt;/code&gt;. The simplest way to do that is with an exclusive managed lock. Let’s use the &lt;code&gt;SubsystemVersions&lt;/code&gt; information register, for example.&lt;/p&gt;
+&lt;h2&gt;One at a Time, Please!&lt;/h2&gt;
+&lt;p&gt;To avoid the race, we can get the areas to line up. That way, they’ll take turns calling &lt;code&gt;SetSettings()&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;The simplest way to do that is with an exclusive managed lock. Let’s use the &lt;code&gt;SubsystemVersions&lt;/code&gt; information register, for example.&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;BeginTransaction();
 
 Try
@@ -101,7 +101,7 @@ EndTry;
 &lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;Why this register? It isn’t partitioned by data area, so all areas share the same lock. While one area writes its settings, the others wait. We don’t even need a record with that &lt;code&gt;SubsystemName&lt;/code&gt; in the register. We can lock the key value itself.&lt;/p&gt;
 &lt;h2&gt;Thanks, I Guess&lt;/h2&gt;
-&lt;p&gt;If &lt;code&gt;DeleteVersions()&lt;/code&gt; hadn’t started killing the conversion with that stupid rollback, we’d probably never have stumbled across this delightful collection of design decisions by the platform developers. In some areas, the platform wouldn’t have recorded a single change to documents of the new types, and we’d have been none the wiser. We’d also have lost the history of the original settlement documents. So… thanks, platform developers, I guess?&lt;/p&gt;
+&lt;p&gt;Honestly, if &lt;code&gt;DeleteVersions()&lt;/code&gt; hadn’t started killing the conversion with that stupid rollback, we’d probably never have stumbled across this delightful collection of design decisions by the platform developers. In some areas, the platform wouldn’t have recorded a single change to documents of the new types, and we’d have been none the wiser. Some areas would also have lost the entire history of the original settlement documents. So… thanks, platform developers, I guess?&lt;/p&gt;
 &lt;p&gt;Anyway, that was a fun one to track down. I enjoyed poking around under the hood.&lt;/p&gt;
 &lt;p&gt;(I think I’d have made a pretty good proctologist. Somewhere along the way, I just took a wrong turn.)&lt;/p&gt;</description>
         </item>

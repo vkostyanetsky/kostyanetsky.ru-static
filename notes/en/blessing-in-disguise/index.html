@@ -170,8 +170,8 @@
 
           <div class="mt-5">
             <div class="prose-like">
-              <p>A while back, we were rolling out a new release across our Fresh application farm. In that release, we’d finally split up our old settlement document. It was a beast — unwieldy, convoluted, and occasionally downright baffling. We’d taken all the operations it handled and divided them between two <s>BIG, BEAUTIFUL</s> simpler document types.</p>
-<p>Getting the conversion right took some doing. For one thing, we wanted customers to be able to look up who changed what in the old document and when, even after the upgrade. The new document types had very little metadata in common with the old one, but that didn’t matter much for our purposes.</p>
+              <p>Oh, right. In <a href="https://kostyanetsky.ru/notes/en/reordered-uuid" rel="noopener noreferrer" target="_blank">my last post</a>, I promised you a story about Fresh. A while back, we were rolling out a new release across our Fresh application farm. In that release, we’d finally split up our old settlement document type. It was a beast — unwieldy, convoluted, and occasionally downright baffling. We’d taken all the operations it handled and divided them between two <s>BIG, BEAUTIFUL</s> simpler document types.</p>
+<p>Getting the conversion right took some doing. For one thing, we wanted customers to be able to look up who changed what in the old documents and when, even after the upgrade. The new document types had very little metadata in common with the old one, but that didn’t matter much for our purposes.</p>
 <p>In short, we had to migrate the data history. Easy enough on its own.</p>
 <ul>
 <li>When we save a new document, the platform automatically creates its first version.</li>
@@ -195,13 +195,13 @@ Except
 EndTry;    
 </code></pre>
 <h2>The Problem</h2>
-<p>On a few of our Fresh instances, the upgrade started failing at <code>WriteVersion()</code>, and only in certain data areas. The error was a nasty one, and all too familiar.</p>
+<p>On a few of our Fresh instances, the upgrade started failing at <code>WriteVersion()</code>. The error was a nasty one, and all too familiar.</p>
 <pre><code>Error calling context method (WriteVersion)
 ...
 Errors occurred earlier in this transaction!
 </code></pre>
-<p>Even in those areas, it only happened with certain document types. I couldn’t reproduce it locally. On Fresh, though, every time we tried to upgrade an instance, it blew up again. In different areas each time.</p>
-<p>Curious? So was I.</p>
+<p>The upgrade failed in some data areas, and even there, only for certain document types. I couldn’t reproduce it locally. On Fresh, though, every time we tried to upgrade an instance, it blew up again. In different areas each time.</p>
+<p>Wondering what was going on? So was I.</p>
 <h2>Who Killed the Transaction?</h2>
 <p>It didn’t take long to come up with a few theories. Maybe the DBMS had returned an error and the platform had quietly swallowed it? Or maybe an <code>UpdateHistory()</code> call was running in parallel and had thrown a wrench in the works? Come to think of it, we’d also tweaked the indexes on the data history tables by hand a while back. Had that come back to bite us?</p>
 <p>No point guessing, so I went straight to the technological log (<code>SDBL</code>, <code>DBMSSQL</code>, <code>EXCP</code>). Here’s the abridged version.</p>
@@ -211,13 +211,12 @@ SDBL     Func=setRollbackOnly                                   ← DeleteVersio
 EXCP     Errors occurred earlier in this transaction!           ← WriteVersion()
 </code></pre>
 <p>So <code>DeleteVersions()</code> looks for versions of the document, finds none (<code>Rows=0</code>), and… quietly marks the transaction for rollback (<code>setRollbackOnly</code>). No exceptions. As far as the platform’s concerned, everything’s peachy. Then the very next call to the database — <code>WriteVersion()</code> in our case — blows up.</p>
-<p>(I mean, someone asks you to delete something. Nothing to delete? Great, just move along! But no, as usual, 1C has its own very special way of doing things.)</p>
+<p>(I mean, someone asks you to delete something. Nothing to delete? Then just commit anyway. It’s practically free! But no, as usual, the platform has its own very special way of doing things.)</p>
 <p>Looks like all we need to do is move <code>DeleteVersions()</code> outside the transaction and we’re golden. Then an unpleasant thought struck me. What do you mean, the document has <em>no versions</em>? We’ve got data history enabled for it, and we’ve just created it. There has to be at least one.</p>
 <h2>Schrödinger’s Data History</h2>
 <p>I logged into one of the affected areas and, just for my own peace of mind, checked that <code>DataHistory.GetSettings()</code> returned <code>Use = True</code>. So far, so good. I took one of the documents the conversion had created and saved it again. Sure enough, no history. Once again, no errors, but saving the document didn’t create a version. I called <code>UpdateHistory()</code> manually. Still nothing.</p>
 <p>Now <em>that</em> was a bit more serious. I ventured into the inner sanctum (the DBMS, I mean), and things cleared up pretty quickly.</p>
-<p>As a reminder, the platform stores data history settings in <code>_DataHistorySettings</code> and snapshots of each object’s metadata in <code>_DataHistoryMetadata</code>. Our document type had a settings row in the first table. In the second, I couldn’t find a single snapshot with a flag indicating that the object had settings for that area.</p>
-<p>When that happens, the platform quietly drops every entry for that document type from the data history queue. Again, no exceptions. It just loses the very data it’s supposed to save.</p>
+<p>As a reminder, the platform stores data history settings in <code>_DataHistorySettings</code> and snapshots of each object’s metadata in <code>_DataHistoryMetadata</code>. Our document type had a settings row in the first table, but I couldn’t find a single matching snapshot in the second. So the platform quietly drops every entry for that document type from the data history queue. Again, no exceptions. It just loses the very data it’s supposed to save.</p>
 <p><img alt="Wolf" src="https://kostyanetsky.ru/notes/en/blessing-in-disguise/wolf.gif"/></p>
 <p>(Honestly, I’m speechless. How does this even happen? Are there bonobos secretly working at 1C on Dmitrovskoye Highway, three to a trench coat? Is that where all this stuff comes from?)</p>
 <p>I checked the other objects and areas where the upgrade had failed. Same story everywhere.</p>
@@ -225,16 +224,17 @@ EXCP     Errors occurred earlier in this transaction!           ← WriteVersion
 <p>So what went wrong with the data history settings? I’ll spare you the detective work (this post’s getting long enough as it is) and cut to the chase.</p>
 <p>Almost all the affected document types were new in this release.</p>
 <p>Here’s how we enable data history for new objects. Each area has its own history settings. Before running the upgrade handlers, ERP goes through all the metadata objects and checks which ones don’t have settings yet in that area. For those objects, ERP calls <code>DataHistory.SetSettings()</code> to enable history, then writes the initial versions.</p>
-<p>Fresh upgrades areas in parallel using background jobs, say five to ten at a time. A brand-new object won’t have settings anywhere yet. So when an upgrade kicks off, several areas start enabling history for the same object at pretty much the same time. What happens if two of them call <code>SetSettings()</code> for that object simultaneously?</p>
-<p>Each call writes to the two tables I mentioned earlier.</p>
+<p>Fresh uses background jobs to upgrade data areas in parallel, say five to ten areas at a time. A brand-new object won’t have settings anywhere yet. So when an upgrade kicks off, several areas start enabling history for the same object at pretty much the same time. What happens if two of them call <code>SetSettings()</code> simultaneously for the same document type?</p>
+<p>Here’s what happens. On each call, the platform writes to the two tables I mentioned earlier.</p>
 <ul>
 <li>In <code>_DataHistorySettings</code>, each area gets its own settings row. No problem there.</li>
 <li>In <code>_DataHistoryMetadata</code>, each new snapshot of an object’s metadata gets the next number in the sequence. All areas share this table, and the unique index covers just <code>_MetadataId</code> and <code>_MetadataVersionNumber</code>.</li>
 </ul>
 <p>If both areas work out the next number before either one writes its snapshot, they’ll come up with the same number. Whoever gets their row in first wins. The runner-up gets a “Data uniqueness condition is violated” error. A classic race condition, in other words. One of the Four Horsemen of the Developer Apocalypse (the other three being cache invalidation, naming things, and off-by-one errors).</p>
 <p>And I could live with that if the platform threw an exception at this point. But it looks like <code>SetSettings()</code> simply isn’t atomic. The changes to <code>_DataHistorySettings</code> stick even if the update to <code>_DataHistoryMetadata</code> fails. As far as the platform’s concerned, data history is now enabled for the object. In practice, it won’t record a thing.</p>
-<h2>One at a Time, Please</h2>
-<p>We need to get the areas to line up and take turns calling <code>SetSettings()</code>. The simplest way to do that is with an exclusive managed lock. Let’s use the <code>SubsystemVersions</code> information register, for example.</p>
+<h2>One at a Time, Please!</h2>
+<p>To avoid the race, we can get the areas to line up. That way, they’ll take turns calling <code>SetSettings()</code>.</p>
+<p>The simplest way to do that is with an exclusive managed lock. Let’s use the <code>SubsystemVersions</code> information register, for example.</p>
 <pre><code>BeginTransaction();
 
 Try
@@ -258,7 +258,7 @@ EndTry;
 </code></pre>
 <p>Why this register? It isn’t partitioned by data area, so all areas share the same lock. While one area writes its settings, the others wait. We don’t even need a record with that <code>SubsystemName</code> in the register. We can lock the key value itself.</p>
 <h2>Thanks, I Guess</h2>
-<p>If <code>DeleteVersions()</code> hadn’t started killing the conversion with that stupid rollback, we’d probably never have stumbled across this delightful collection of design decisions by the platform developers. In some areas, the platform wouldn’t have recorded a single change to documents of the new types, and we’d have been none the wiser. We’d also have lost the history of the original settlement documents. So… thanks, platform developers, I guess?</p>
+<p>Honestly, if <code>DeleteVersions()</code> hadn’t started killing the conversion with that stupid rollback, we’d probably never have stumbled across this delightful collection of design decisions by the platform developers. In some areas, the platform wouldn’t have recorded a single change to documents of the new types, and we’d have been none the wiser. Some areas would also have lost the entire history of the original settlement documents. So… thanks, platform developers, I guess?</p>
 <p>Anyway, that was a fun one to track down. I enjoyed poking around under the hood.</p>
 <p>(I think I’d have made a pretty good proctologist. Somewhere along the way, I just took a wrong turn.)</p>
             </div>
