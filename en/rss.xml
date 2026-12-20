@@ -44,7 +44,7 @@ EndTry;
 Errors occurred earlier in this transaction!
 &lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;The upgrade failed in some data areas, and even there, only for certain document types. I couldn’t reproduce it locally. On Fresh, though, every time we tried to upgrade an instance, it blew up again. In different areas each time.&lt;/p&gt;
-&lt;p&gt;Wondering what was going on? So was I.&lt;/p&gt;
+&lt;p&gt;Wondering what the hell was going on? So was I.&lt;/p&gt;
 &lt;h2&gt;Who Killed the Transaction?&lt;/h2&gt;
 &lt;p&gt;It didn’t take long to come up with a few theories. Maybe the DBMS had returned an error and the platform had quietly swallowed it? Or maybe an &lt;code&gt;UpdateHistory()&lt;/code&gt; call was running in parallel and had thrown a wrench in the works? Come to think of it, we’d also tweaked the indexes on the data history tables by hand a while back. Had that come back to bite us?&lt;/p&gt;
 &lt;p&gt;No point guessing, so I went straight to the technological log (&lt;code&gt;SDBL&lt;/code&gt;, &lt;code&gt;DBMSSQL&lt;/code&gt;, &lt;code&gt;EXCP&lt;/code&gt;). Here’s the abridged version.&lt;/p&gt;
@@ -102,7 +102,7 @@ EndTry;
 &lt;p&gt;Why this register? It isn’t partitioned by data area, so all areas share the same lock. While one area writes its settings, the others wait. We don’t even need a record with that &lt;code&gt;SubsystemName&lt;/code&gt; in the register. We can lock the key value itself.&lt;/p&gt;
 &lt;h2&gt;Thanks?&lt;/h2&gt;
 &lt;p&gt;Honestly, if &lt;code&gt;DeleteVersions()&lt;/code&gt; hadn’t started killing the conversion with that stupid rollback, we’d probably never have stumbled across this delightful collection of design decisions by the platform developers. In some areas, the platform wouldn’t have recorded a single change to documents of the new types, and we’d have been none the wiser. Some areas would also have lost the entire history of the original settlement documents. So… thanks, platform developers, I guess?&lt;/p&gt;
-&lt;p&gt;Anyway, that was a fun one to track down. I enjoyed poking around under the hood.&lt;/p&gt;
+&lt;p&gt;Anyway, that was a fun one to track down. I enjoyed poking around, uh, under the hood.&lt;/p&gt;
 &lt;p&gt;(I think I’d have made a pretty good proctologist. Somewhere along the way, I just took a wrong turn.)&lt;/p&gt;</description>
         </item>
         

@@ -201,7 +201,7 @@ EndTry;
 Errors occurred earlier in this transaction!
 </code></pre>
 <p>The upgrade failed in some data areas, and even there, only for certain document types. I couldn’t reproduce it locally. On Fresh, though, every time we tried to upgrade an instance, it blew up again. In different areas each time.</p>
-<p>Wondering what was going on? So was I.</p>
+<p>Wondering what the hell was going on? So was I.</p>
 <h2>Who Killed the Transaction?</h2>
 <p>It didn’t take long to come up with a few theories. Maybe the DBMS had returned an error and the platform had quietly swallowed it? Or maybe an <code>UpdateHistory()</code> call was running in parallel and had thrown a wrench in the works? Come to think of it, we’d also tweaked the indexes on the data history tables by hand a while back. Had that come back to bite us?</p>
 <p>No point guessing, so I went straight to the technological log (<code>SDBL</code>, <code>DBMSSQL</code>, <code>EXCP</code>). Here’s the abridged version.</p>
@@ -259,7 +259,7 @@ EndTry;
 <p>Why this register? It isn’t partitioned by data area, so all areas share the same lock. While one area writes its settings, the others wait. We don’t even need a record with that <code>SubsystemName</code> in the register. We can lock the key value itself.</p>
 <h2>Thanks?</h2>
 <p>Honestly, if <code>DeleteVersions()</code> hadn’t started killing the conversion with that stupid rollback, we’d probably never have stumbled across this delightful collection of design decisions by the platform developers. In some areas, the platform wouldn’t have recorded a single change to documents of the new types, and we’d have been none the wiser. Some areas would also have lost the entire history of the original settlement documents. So… thanks, platform developers, I guess?</p>
-<p>Anyway, that was a fun one to track down. I enjoyed poking around under the hood.</p>
+<p>Anyway, that was a fun one to track down. I enjoyed poking around, uh, under the hood.</p>
 <p>(I think I’d have made a pretty good proctologist. Somewhere along the way, I just took a wrong turn.)</p>
             </div>
           </div>
